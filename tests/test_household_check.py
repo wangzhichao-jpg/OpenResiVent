@@ -103,14 +103,15 @@ def test_workflow_matches_modules_api_cli(tmp_path):
 
 
 def test_frontend_generated_file_api_cli(tmp_path):
-    binary = ROOT / "web/node_modules/.bin/vite-node"
+    binary = ROOT / "web/node_modules/vite-node/vite-node.mjs"
     if not binary.is_file():
         pytest.skip("未安装前端依赖")
     mapped = subprocess.run(
-        [str(binary), "src/export-household.js"],
+        ["node", str(binary), "src/export-household.js"],
         cwd=ROOT / "web",
         capture_output=True,
         text=True,
+        encoding="utf8",
         check=True,
     )
     payload = json.loads(mapped.stdout)

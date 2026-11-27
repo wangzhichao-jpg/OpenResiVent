@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import YAML from 'yaml'
+import { reactive } from 'vue'
 import shaft from '../../cases/studies/shaft_sweep.yaml?raw'
 import makeup from '../../cases/studies/makeup_sweep.yaml?raw'
 import { exampleDefinition, baseCase, makeDraft, buildDefinition, encodeDefinition, parseDefinition } from './sweep'
@@ -11,6 +12,12 @@ describe('扫描界面定义映射',()=>{
     expect(result).toEqual(original)
     expect(parseDefinition(encodeDefinition(result))).toEqual({kind,spec:original})
     expect(baseCase(kind).module).toBe(kind==='shaft'?'shaft':'makeup_design')
+  })
+  it('可处理界面 ref 中的响应式定义，不改变原定义',()=>{
+    const spec=reactive(exampleDefinition('makeup'))
+    const before=JSON.stringify(spec)
+    expect(buildDefinition(spec,makeDraft(spec),Object.keys(spec.metrics),'factorial',42,20)).toEqual(exampleDefinition('makeup'))
+    expect(JSON.stringify(spec)).toBe(before)
   })
   it('支持水平选择、连续范围及确定性种子',()=>{
     const spec=exampleDefinition('makeup');const draft=makeDraft(spec)

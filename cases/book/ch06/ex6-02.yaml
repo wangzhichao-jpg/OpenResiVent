@@ -1,7 +1,7 @@
 meta:
   id: ex6-02
   title: 多点空气龄与换气效率
-  book_ref: 书稿6.1、6.2.5
+  book_ref: '@book'
 module: air_age
 input:
   nominal_age_s: 3600

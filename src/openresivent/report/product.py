@@ -17,6 +17,11 @@ META = {
     "test_power_w": ("检测功率", "W", "W"),
     "pm25_efficiency": ("颗粒物一次通过效率", "E", "%"),
     "kind": ("气流形式", "F", "—"),
+    "nominal_sensible": ("名义温度交换效率", "\\eta_{s,n}", "—"),
+    "nominal_total": ("名义焓交换效率", "\\eta_{t,n}", "—"),
+    "nominal_flow_m3_h": ("名义风量", "Q_n", "m³/h"),
+    "nominal_power_w": ("名义输入功率", "P_n", "W"),
+    "season": ("运行工况", "S", "—"),
 }
 
 
@@ -27,7 +32,9 @@ def input_rows(d):
         value = (
             v * 100
             if k == "pm25_efficiency"
-            else {"single": "单向流", "dual": "双向流"}.get(v, v)
+            else {"single": "单向流", "dual": "双向流", "heating": "制热", "cooling": "制冷"}.get(
+                v, v
+            )
             if isinstance(v, str)
             else v
         )

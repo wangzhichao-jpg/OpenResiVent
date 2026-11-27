@@ -138,7 +138,7 @@ def test_nested_fields():
     d["input"]["effectiveness"][0] = "错误"
     r = client.post("/run", json=d)
     assert r.status_code == 422 and "input.effectiveness.0" in r.text
-    d = yaml.safe_load((ROOT / "cases/book/ch06/ex6-06.yaml").read_text())
+    d = yaml.safe_load((ROOT / "cases/book/ch04/ex4-13.yaml").read_text())
     d["input"]["fan_power_w"] = "错误"
     r = client.post("/run", json=d)
     assert r.status_code == 422 and "input.fan_power_w" in r.text

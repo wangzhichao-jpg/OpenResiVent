@@ -4,9 +4,13 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
+from openresivent.core.book_refs import book_ref
 from openresivent.core.module_names import ALIASES, canonical
+
+# 兼容入口不作为书稿正文的独立算例；到期后移除。
+LEGACY_BOOK_ALIASES = {"ex6-06": "ch04/ex4-13"}
 
 
 class Meta(BaseModel):
@@ -17,6 +21,17 @@ class Meta(BaseModel):
     title: str
     book_ref: str | None = None
     rules: list[str] = Field(default_factory=list)
+
+    @field_validator("book_ref")
+    @classmethod
+    def resolve_book_ref(cls, value: str | None, info: ValidationInfo) -> str | None:
+        """将书稿算例引用键解析为集中映射中的当前文字。"""
+        if value == "@book":
+            try:
+                return book_ref("cases", info.data["id"])
+            except KeyError as exc:
+                raise ValueError("书稿算例引用缺少映射") from exc
+        return value
 
     @field_validator("rules", mode="before")
     @classmethod
@@ -60,4 +75,13 @@ class Case(BaseModel):
 def load_case(path: Path) -> Case:
     """读取 YAML 算例；path 为文件路径，返回经过验证的算例。"""
     with path.open(encoding="utf-8") as stream:
-        return Case.model_validate(yaml.safe_load(stream))
+        case = Case.model_validate(yaml.safe_load(stream))
+    if case.meta.id in LEGACY_BOOK_ALIASES:
+        import warnings
+
+        warnings.warn(
+            f"算例 {case.meta.id} 已迁移至 {LEGACY_BOOK_ALIASES[case.meta.id]}；旧编号仅保留一个版本。",
+            FutureWarning,
+            stacklevel=2,
+        )
+    return case

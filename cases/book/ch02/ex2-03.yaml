@@ -1,7 +1,7 @@
 meta:
   id: ex2-03
   title: 典型三居室新风量计算
-  book_ref: 书稿2.3节；三居室为自拟示例
+  book_ref: '@book'
   rules: [JGJ/T 440-2018, GB/T 18883-2022]
 module: ventrate
 input:

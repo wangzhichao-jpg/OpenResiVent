@@ -1,5 +1,7 @@
 """M4 书稿片段；参数来源、近似与局限明确呈现。"""
 
+from openresivent.core.book_refs import book_ref
+
 
 def render_recovery(module: str, d: dict, r: dict) -> str:
     """算例输入与结果 → Markdown 计算片段。"""
@@ -39,12 +41,12 @@ def render_recovery(module: str, d: dict, r: dict) -> str:
             )
         dynamic = r["dynamic_figure"]
         body.append(
-            f"论文2图3/图5风机及机箱读图、表1额定管外阻力示例：动态阻力达设定倍率对应积尘 {dynamic['dust_kg'] * 1000:.2f} g，送风量从 {dynamic['clean']['flow_m3_s'] * 3600:.1f} 降至 {dynamic['dirty']['flow_m3_s'] * 3600:.1f} m³/h（占初始 {dynamic['flow_ratio'] * 100:.2f}%）；图点误差及假设见 M4 趋势检验。"
+            f"论文2图3/图5风机及机箱读图、表1额定管外阻力示例：动态阻力达设定倍率对应积尘 {dynamic['dust_kg'] * 1000:.2f} g，送风量从 {dynamic['clean']['flow_m3_s'] * 3600:.1f} 降至 {dynamic['dirty']['flow_m3_s'] * 3600:.1f} m³/h（占初始 {dynamic['flow_ratio'] * 100:.2f}%）；图点误差及假设见软件验证资料。"
         )
         s = r["cities"]["beijing"]["sensitivity_s"]
         body += [
             "",
-            f"**敏感性说明：** 北京风量按基准的 0.8、1.2 倍时周期分别为 {s['0.8'] / 86400:.2f}、{s['1.2'] / 86400:.2f} d。论文中风机工况与风量随积尘变化，动态压降翻倍积尘约 34.2 g，与此恒流公式不同。书稿约 97 d 未提供充分参数，不能据此判定与 71 d 的确切换算关系。",
+            f"**敏感性说明：** 北京风量按基准的 0.8、1.2 倍时周期分别为 {s['0.8'] / 86400:.2f}、{s['1.2'] / 86400:.2f} d。论文中风机工况与风量随积尘变化，动态压降翻倍积尘约 34.2 g，与此恒流公式不同。不同工况和模型所得周期不宜直接等同。",
         ]
     elif module == "m4_frost":
         row("室外温度", "t_o", d["outdoor_c"], "℃", "论文4第2–3页实验条件")
@@ -117,7 +119,7 @@ def render_recovery(module: str, d: dict, r: dict) -> str:
                 body.append(f"- {label}：{measure}，{'满足' if check['passed'] else '不满足'}。")
         body += [
             "",
-            "GB/T 51350-2019 第 6.2.7、6.2.8 条按显热型判定；GB/T 21087-2020，条号与原文待核，适用条件待核。仅为单项初筛，不能替代产品认证。",
+            "GB/T 51350-2019 第 6.2.7、6.2.8 条按显热型判定；GB/T 21087-2020 的具体条号与适用条件待核。仅为单项初筛，不能替代产品认证。",
             "**敏感性说明：** 临近阈值时应考虑额定测试工况和测量不确定度。",
         ]
     else:
@@ -134,7 +136,7 @@ def render_recovery(module: str, d: dict, r: dict) -> str:
         body += [
             f"清洗后效率下降比例为 {x['post_clean_decline'] * 100:.2f}%，{'超过' if x['replace_recommended'] else '未超过'} 20% 的书稿研究建议阈值；{'可考虑更换' if x['replace_recommended'] else '暂不据此建议更换'}。",
             x["method"],
-            "依据书稿4.4.2；运维参照 JG/T 400-2025 并遵循设备说明书，不把研究建议冒充标准强制条文。",
+            f"依据书稿{book_ref('sections', 'erv_maintenance')}；运维参照 JG/T 400-2025 并遵循设备说明书，不把研究建议冒充标准强制条文。",
             "**敏感性说明：** 清洗后效率分别为基值的 0.95 和 1.05 倍时，衰减比例为 "
             + "、".join(f"{v['post_clean_decline'] * 100:.2f}%" for v in r["sensitivity"].values())
             + "。",

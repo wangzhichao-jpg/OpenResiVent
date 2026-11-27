@@ -1,5 +1,22 @@
 # 用户手册
 
+## 产品检测数据处理
+
+检测处理模块同时保留完整演算与书稿精简例题。风机定律在同密度、几何相似工况下按风量与转速比一次方、压力二次方、功率三次方换算；单位风量耗功率以 W/(m³/h) 表示，SFP 则以 W/(m³/s) 表示。非等风量交换效率按较小干空气质量流量归一化；这些一般公式不代表完整标准检测流程，且不得以示例假设替代实测或产品认证。
+
+## 案例包
+
+`resivent export-case 算例.yaml --out 案例.orvcase` 包含去标识输入、结果、Markdown 报告、版本及引用设备包；`resivent import-case 案例.orvcase --out 空目录` 会先重算并比较原结果及规则包版本，全部一致才写入。当前支持新风、户内压差、反算、竖井及风管网络；外部气象、CFD 和任意外部文件的案例尚不支持。图形界面本机服务模式可导出；含设备路径的图形输入须改用命令行。包内文字若检测到本机路径或用户名将拒绝，请自行检查其他敏感信息；结果不代替现场验证。
+
+## 设备参数包
+
+`resivent device pack 目录 --out 设备.orvdev` 从 `manifest.yaml` 与 `parameters.yaml` 打包；`resivent device verify 设备.orvdev` 使用本机信任列表，默认空列表，可由 `ORV_TRUSTED_SIGNERS` 指定 YAML 文件。列表为签发方名称到 PEM 公钥内容的映射。签发方离线使用 `resivent device sign 设备.orvdev --key 本地私钥 --signer 示例签发方 --out 已签.orvdev`，不得提交私钥。签名覆盖成员路径和内容 SHA256 的有序清单及签发方；压缩方式、时间戳和注释不覆盖，签名不代表产品认证。
+
+参数键及单位：`flow_m3_h`（m³/h）、`pressure_pa`（Pa）、`efficiency`（1）、`leakage_m3_h`（m³/h，止回阀为 250 Pa 整阀漏风量）、`sound_power_db`（dB）、`purification_m3_wh`（m³/(W·h)）。清单包含 `format_version: 1`、`device_type`、`units`、`test_conditions`、`data_source`。户内压差/反算使用油烟机单点风量；风管网络的新风机/风机包以自由风量和关闭压力定义抛物线曲线；竖井止回阀包使用 250 Pa 漏风量。产品检测得到的显热效率也可作为能耗模块的新风机输入；算例 `input.device_package` 为相对于算例的路径。验签仅改变报告来源标识，不改变计算结果；来源及适用性须自行核实。
+
+产品检测算例可用 `resivent device from-product 算例.yaml --out 设备.orvdev --conditions 示例工况 --source 示例数据` 输出未签名的显热效率包。
+
+
 ## 一户完整校核
 
 在本机服务模式选择“一户校核”，依次检查户型、新风量、压差与补风、可选噪声、条文汇总和报告六步。可前后跳转；输入变化后相关结果会标记“需重新计算”，需重新计算后再下载合并 DOCX。补风反算使用封闭厨房、默认门缝及过流口、起居室送风和厨房补风，与可配置前向方案的边界可能不同。输入可导出 JSON 再导入；示例均为假设，须核实。

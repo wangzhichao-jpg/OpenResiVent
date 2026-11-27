@@ -1,5 +1,7 @@
 """P2 算例书稿片段；不添加章节标题，示例与假设明确标注。"""
 
+from openresivent.core.book_refs import book_ref
+
 
 def render_p2(module: str, data: dict, result: dict) -> str:
     """构造参数表和计算步骤；结果按工程位数显示，JSON 保持精度。"""
@@ -15,9 +17,9 @@ def render_p2(module: str, data: dict, result: dict) -> str:
             ("shutoff_pressure_pa", "关闭静压", "p_0", "Pa"),
             ("back_pressure_pa", "背压", "p_b", "Pa"),
         ]:
-            row(label, symbol, data[key], unit, "书稿 5.3.1")
+            row(label, symbol, data[key], unit, f"书稿 {book_ref('sections', 'kitchen_fan')}")
         body += [
-            "引用书稿式 (5-5)，假定二次风机曲线：",
+            f"引用书稿式 ({book_ref('equations', 'fan_curve')})，假定二次风机曲线：",
             "",
             f"$$Q=Q_0\\sqrt{{1-p_b/p_0}}={data['free_flow_m3_h']}\\sqrt{{1-{data['back_pressure_pa']}/{data['shutoff_pressure_pa']}}}={result['flow_m3_s'] * 3600:.3f}\\;\\mathrm{{m^3/h}}$$",
             "",
@@ -50,12 +52,14 @@ def render_p2(module: str, data: dict, result: dict) -> str:
                 if isinstance(data[key], list)
                 else ("否" if data[key] is False else data[key]),
                 unit,
-                "书稿 5.3.2；可配置提示值" if key == "threshold_pa" else "假设，需作者确认",
+                f"书稿 {book_ref('sections', 'kitchen_makeup')}；可配置提示值"
+                if key == "threshold_pa"
+                else "假设，需作者确认",
             )
         row("孔口流量系数", "C_d", 0.6, "—")
         row("围护缝隙指数", "n", 0.65, "—")
         body += [
-            "使用 M2 稳态多区质量平衡与围护幂律，围护缝隙均分，内门过流按孔口计算；油烟机及新风设备按理想定风量。",
+            "使用稳态多区质量平衡与围护幂律，围护缝隙均分，内门过流按孔口计算；油烟机及新风设备按理想定风量。",
             "",
             "| 气密性 h⁻¹ | 方案 | 厨房压力 Pa | 起居室压力 Pa | 补风口流入 m³/h | 超过负压阈值 |",
             "|---:|---|---:|---:|---:|---|",
@@ -99,7 +103,7 @@ def render_p2(module: str, data: dict, result: dict) -> str:
             "$$C=n_{50}V/50^n,\\quad p_w=C_p\\rho_o u^2/2,\\quad n_{inf}=\\dot m_{in}/(\\rho_iV)$$",
             "",
             f"计算结果：自然渗透换气次数 {result['design']['air_change_per_s'] * 3600:.3f} h⁻¹；不是实测值。",
-            "书稿 3.5.2 所述北京及上海样本中，北京样本多数为 0.1～0.3 h⁻¹，最低约 0.09 h⁻¹；本工况低于该多数区间。气象、气密性、房间及测量时段不同，不能据此验证或推翻实测结论。",
+            f"书稿 {book_ref('sections', 'natural_infiltration')} 所述北京及上海样本中，北京样本多数为 0.1～0.3 h⁻¹，最低约 0.09 h⁻¹；本工况低于该多数区间。气象、气密性、房间及测量时段不同，不能据此验证或推翻实测结论。",
             "**敏感性说明：** 风速 "
             + "、".join(
                 f"{v} m/s 时 {x['air_change_per_s'] * 3600:.3f} h⁻¹"
@@ -112,9 +116,27 @@ def render_p2(module: str, data: dict, result: dict) -> str:
         ins = data["zones"][data["stack"]["inside"]]
         out = data["zones"][data["stack"]["outside"]]
         links = data["links"]
-        row("竖井高度", "H", data["stack"]["height_m"], "m", "书稿 5.2.1")
-        row("竖井温度", "T_i", ins["temperature_k"], "K", "书稿 5.2.1（20 ℃）")
-        row("室外温度", "T_o", out["temperature_k"], "K", "书稿 5.2.1（−10 ℃）")
+        row(
+            "竖井高度",
+            "H",
+            data["stack"]["height_m"],
+            "m",
+            f"书稿 {book_ref('sections', 'shaft_stack')}",
+        )
+        row(
+            "竖井温度",
+            "T_i",
+            ins["temperature_k"],
+            "K",
+            f"书稿 {book_ref('sections', 'shaft_stack')}（20 ℃）",
+        )
+        row(
+            "室外温度",
+            "T_o",
+            out["temperature_k"],
+            "K",
+            f"书稿 {book_ref('sections', 'shaft_stack')}（−10 ℃）",
+        )
         row("大气压力", "p_a", data["pressure_pa"], "Pa")
         for i, x in enumerate(links, 1):
             row(f"开口{i}面积", f"A_{i}", x["area_m2"], "m²")
@@ -124,10 +146,10 @@ def render_p2(module: str, data: dict, result: dict) -> str:
         body += [
             "采用干空气状态方程及静压近似，g=9.81 m/s²，R=287.055 J/(kg·K)；上下开口面积相等是示例假设。",
             "",
-            "$$\\Delta p_{总}=gH(\\rho_o-\\rho_i),\\quad z_n=-p_i(0)/[g(\\rho_o-\\rho_i)]$$",
+            r"$$\Delta p_{\text{总}}=gH(\rho_o-\rho_i),\quad z_n=-p_i(0)/[g(\rho_o-\rho_i)]$$",
             "",
             f"精确计算总热压 {s['total_pressure_pa']:.3f} Pa，中和面距底 {s['neutral_height_m']:.3f} m；下开口压差 {result['flows'][0]['delta_p']:.3f} Pa，上开口压差 {result['flows'][1]['delta_p']:.3f} Pa（按路径起点减终点）。",
-            f"书稿式 (5-4) 简化值：0.04×{data['stack']['height_m']}×{abs(ins['temperature_k'] - out['temperature_k']):g}={s['simplified_pa']:.3f} Pa。总热压不能直接等同某开口的有效压差；原文约 40 Pa 不可不加路径条件地通用。",
+            f"书稿式 ({book_ref('equations', 'shaft_pressure')}) 简化值：0.04×{data['stack']['height_m']}×{abs(ins['temperature_k'] - out['temperature_k']):g}={s['simplified_pa']:.3f} Pa。总热压与某开口的有效压差计算口径不同。",
             "**敏感性说明：** 上开口面积按 0.8、1.2 倍变化时，中和面分别为 "
             + "、".join(f"{v:.3f} m" for v in s["opening_sensitivity"].values())
             + "；实际开口大小与路径需现场确定。",

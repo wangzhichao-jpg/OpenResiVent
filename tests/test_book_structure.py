@@ -24,7 +24,8 @@ def test_four_sections_and_appendix_source(tmp_path):
     text = render_book("示例", "ex2-01", "ch02", full, {})
     labels = ["**已知条件**", "**计算**", "**结果**", "**条文对照**"]
     assert [text.index(x) for x in labels] == sorted(text.index(x) for x in labels)
-    assert "| 房间 | 风量 |" not in text and "第一步" not in text
+    assert "| 房间 | 风量 |" in text.split("**结果**", 1)[1]
+    assert "| 卧室1 | 20 |" in text and "第一步" not in text
     assert (
         f"本算例由 OpenResiVent v{__version__} 计算，算例文件 cases/book/ch02/ex2-01.yaml" in text
     )
@@ -43,4 +44,5 @@ def test_four_sections_and_appendix_source(tmp_path):
         ],
         check=True,
     )
-    assert "条目数：1" in output.read_text(encoding="utf8")
+    assert "示例设定" in text and "需作者确认" not in text
+    assert "条目数：0" in output.read_text(encoding="utf8")

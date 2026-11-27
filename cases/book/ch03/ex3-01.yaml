@@ -1,7 +1,7 @@
 meta:
   id: ex3-01
   title: 两区域穿堂风
-  book_ref: 书稿3.1.4.2表3-12
+  book_ref: '@book'
   rules: []
 module: network
 input:

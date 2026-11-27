@@ -1,4 +1,4 @@
-"""稳态多区域压力网络：书稿式 3-6 至 3-8；单位采用 SI。"""
+"""稳态多区域压力网络：书稿编号见 documentation.network_solver；单位采用 SI。"""
 
 from dataclasses import dataclass
 from math import copysign, sqrt
@@ -47,7 +47,7 @@ def orifice_coefficient(discharge: float, area: float, rho: float) -> float:
 
 
 def wind_pressure(cp: float, rho: float, speed: float) -> float:
-    """风压系数、密度 kg/m³、风速 m/s → 风压 Pa；书稿式 3-1。"""
+    """风压系数、密度 kg/m³、风速 m/s → 风压 Pa；书稿编号见 documentation.wind_pressure。"""
     if rho <= 0 or speed < 0:
         raise ValueError("密度和风速无效")
     return cp * rho * speed**2 / 2

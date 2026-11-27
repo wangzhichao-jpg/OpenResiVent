@@ -1,5 +1,8 @@
 {
   "components": [
+    {"bom-ref": "cryptography==46.0.7", "name": "cryptography", "version": "46.0.7", "type": "library", "purl": "pkg:pypi/cryptography@46.0.7", "licenses": [{"expression": "Apache-2.0 OR BSD-3-Clause"}]},
+    {"bom-ref": "cffi==2.1.1", "name": "cffi", "version": "2.1.1", "type": "library", "purl": "pkg:pypi/cffi@2.1.1", "licenses": [{"license": {"id": "MIT-0"}}]},
+    {"bom-ref": "pycparser==3.12", "name": "pycparser", "version": "3.12", "type": "library", "purl": "pkg:pypi/pycparser@3.12", "licenses": [{"license": {"id": "BSD-3-Clause"}}]},
     {
       "bom-ref": "Jinja2==3.1.6",
       "description": "A very fast and expressive template engine.",
@@ -645,7 +648,7 @@
       "version": "3.1.5"
     },
     {
-      "bom-ref": "openresivent==0.5.0rc1",
+      "bom-ref": "openresivent==0.5.0rc2",
       "description": "住宅通风计算与校核",
       "externalReferences": [],
       "licenses": [
@@ -658,7 +661,7 @@
       ],
       "name": "openresivent",
       "type": "library",
-      "version": "0.5.0rc1"
+      "version": "0.5.0rc2"
     },
     {
       "bom-ref": "opentelemetry-api==1.45.2",
@@ -1237,6 +1240,7 @@
       "dependsOn": [
         "Jinja2==3.1.6",
         "PyYAML==6.0.3",
+        "cryptography==46.0.7",
         "fastapi==0.162.2",
         "numpy==2.5.4",
         "openpyxl==3.1.5",
@@ -1246,8 +1250,11 @@
         "typer==0.28.0",
         "uvicorn==0.54.0"
       ],
-      "ref": "openresivent==0.5.0rc1"
+      "ref": "openresivent==0.5.0rc2"
     },
+    {"ref": "cryptography==46.0.7", "dependsOn": ["cffi==2.1.1"]},
+    {"ref": "cffi==2.1.1", "dependsOn": ["pycparser==3.12"]},
+    {"ref": "pycparser==3.12"},
     {
       "dependsOn": [
         "typing_extensions==4.16.0"

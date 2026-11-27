@@ -1,7 +1,7 @@
 meta:
   id: ex5-01
   title: 百米竖井热压与中和面
-  book_ref: 书稿5.2.1；开口面积为自拟示例
+  book_ref: '@book'
   rules: []
 module: network
 input:

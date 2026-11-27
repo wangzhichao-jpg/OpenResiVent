@@ -1,7 +1,8 @@
 """高层住宅稳态共用竖井；各量为 SI，参数来源和假设见 M3 理论文档。
 
-书稿 5.3.1 给出三类风机额定点和关闭压力；书稿 5.4.1 表 5-10
-给出止回阀等级。出口、门窗气密性和支管等无原始资料，属演示假设。
+书稿给出三类风机额定点、关闭压力及止回阀等级，编号分别见
+ data/book_refs.yaml 的 documentation.shaft_fan 和 documentation.shaft_valve。
+出口、门窗气密性和支管等无原始资料，属演示假设。
 """
 
 import csv
@@ -20,9 +21,9 @@ from openresivent.network.elements import (
 )
 from openresivent.network.solver import Link, Zone, orifice_coefficient, solve, wind_pressure
 
-# 书稿 5.3.1：额定风量 m³/h、额定静压 Pa、最大静压 Pa。
+# 来源 documentation.shaft_fan：额定风量 m³/h、额定静压 Pa、最大静压 Pa。
 FAN_RATINGS = {"ordinary": (600, 100, 200), "common": (1080, 330, 420), "high": (1080, 800, 1000)}
-# 书稿 5.4.1 的等级边界；每等级选取值为假设而非实测。
+# 来源 documentation.shaft_valve；每等级选取值为假设而非实测。
 VALVE_RATES = {"good": 74, "medium": 150, "poor": 300}  # m³/(h·m²) @250 Pa
 
 
@@ -74,6 +75,7 @@ class ShaftConfig:
     valve_diameter: float = 0.2
     valve_forward_cd: float = 0.6
     valve_class: str = "medium"
+    valve_leakage_m3_h: float | None = None  # 250 Pa 下整阀漏风量
     fan_kind: str = "ordinary"
     fraction: float = 1.0
     distribution: str = "uniform"
@@ -138,8 +140,10 @@ def build_network(config: ShaftConfig) -> tuple[dict, list, dict]:
     ):
         raise ValueError("竖井配置无效")
     selected = set(active_floors(c.floors, c.fraction, c.distribution, c.seed))
-    if c.valve_class not in VALVE_RATES:
-        raise ValueError("未知止回阀等级")
+    if c.valve_class not in VALVE_RATES or (
+        c.valve_leakage_m3_h is not None and c.valve_leakage_m3_h < 0
+    ):
+        raise ValueError("未知止回阀等级或漏风量无效")
     from openresivent.core.psychrometrics import density
 
     rho = density(c.inside_temperature, 101325)
@@ -176,7 +180,11 @@ def build_network(config: ShaftConfig) -> tuple[dict, list, dict]:
             )
         }
         forward = orifice_coefficient(c.valve_forward_cd, math.pi * c.valve_diameter**2 / 4, rho)
-        leakage = VALVE_RATES[c.valve_class] / 3600 * math.pi * c.valve_diameter**2 / 4
+        leakage = (
+            VALVE_RATES[c.valve_class] * math.pi * c.valve_diameter**2 / 4
+            if c.valve_leakage_m3_h is None
+            else c.valve_leakage_m3_h
+        ) / 3600
         valve = CheckValve(0, forward, leakage, c.exponent)
         if i in selected:
             fan_end = f"fan{i}"

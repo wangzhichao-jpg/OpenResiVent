@@ -1,4 +1,4 @@
-"""示踪气体浓度衰减；书稿 6.2 式 6-11 至 6-17。"""
+"""示踪气体浓度衰减；书稿编号见 documentation.tracer_decay。"""
 
 import csv
 import math
@@ -51,7 +51,7 @@ def local_mean_air_age(
     """采样时间 s、浓度及背景（同单位）、尾部指数衰减率 s⁻¹ → 局部空气龄 s。
 
     浓度已归零时可不外推；末值仍高于背景时必须明确指定正尾部衰减率。
-    积分依据书稿式 6-17；不能依赖尚未衰减的数据假定尾部为零。
+    积分书稿依据见 documentation.tracer_integral；不能依赖尚未衰减的数据假定尾部为零。
     """
     x = np.asarray(times, dtype=float)
     c = np.asarray(concentrations, dtype=float) - background

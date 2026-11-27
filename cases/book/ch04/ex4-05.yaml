@@ -1,7 +1,7 @@
 meta:
   id: ex4-05
   title: 冷角结霜阈值及防冻策略
-  book_ref: 书稿4.4.3；李剑东等2024第5页及第11页图10
+  book_ref: '@book'
   rules: []
 module: recovery_frost
 input:

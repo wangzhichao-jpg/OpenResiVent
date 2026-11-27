@@ -1,6 +1,6 @@
 """户内压力与补风的基本网络工具，单位均为 SI。
 
-围护幂律及密度按书稿 3.1.4 和 5.3.2；本模块不代替现场燃气安全检验。
+围护幂律及密度依据书稿，编号见 data/book_refs.yaml 的 documentation.dwelling_pressure；本模块不代替现场燃气安全检验。
 """
 
 from math import isfinite
@@ -38,7 +38,7 @@ def single_zone(
     """单区 m³、气密性 s⁻¹、送排风 m³/s、开口 m² → 压力 Pa 与各路径流量。
 
     孔口入流为正，固定风机为理想定流量，适合复核 A7–A9；门缝和各房间
-    尚未建模。负压阈值来自书稿 5.3.2，为提示条件而非普适安全保证。
+    尚未建模。负压阈值的书稿来源见 documentation.dwelling_pressure，为提示条件而非普适安全保证。
     """
     if (
         not all(

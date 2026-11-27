@@ -1,7 +1,7 @@
 meta:
   id: ex3-03
   title: 气密性与自然渗透换气次数
-  book_ref: 书稿 3.5.2；算例气象、风压及缝隙分布均为假设，非实测住户
+  book_ref: '@book'
   rules: []
 module: infiltration
 input:

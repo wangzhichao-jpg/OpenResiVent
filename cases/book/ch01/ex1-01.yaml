@@ -1,7 +1,7 @@
 meta:
   id: ex1-01
   title: 典型三居室中美欧新风量对比
-  book_ref: 书稿1.4.2；户型为自拟示例
+  book_ref: '@book'
   rules: [JGJT440-2018, GBT18883-2022]
 module: ventrate
 input:

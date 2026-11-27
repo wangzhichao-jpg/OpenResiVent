@@ -1,4 +1,8 @@
+import YAML from 'yaml'
 import { cloneCase, exampleNoise } from './cases'
+import bundledExample from '../../cases/workflows/household_example.yaml?raw'
+
+export function loadBundledHousehold() { return importHousehold(bundledExample) }
 
 export function newHousehold() {
   return {title:'典型三居室示例',ventilation:cloneCase('ventilation'),dwelling:cloneCase('dwelling'),sources:{}}
@@ -16,7 +20,8 @@ export function classifiedHousehold(data) {
 }
 export function exportHousehold(data) { return JSON.stringify(data,null,2) }
 export function importHousehold(text) {
-  const value=JSON.parse(text)
+  let value
+  try { value=YAML.parse(text) } catch { throw new Error('一户算例不是有效的 JSON 或 YAML') }
   if (!value || typeof value.title!=='string' || value.ventilation?.module!=='ventrate' || value.dwelling?.module!=='dwelling_pressure' || !value.ventilation.input || !value.dwelling.input || !value.sources || typeof value.sources!=='object') throw new Error('一户算例格式无效')
   return structuredClone(value)
 }

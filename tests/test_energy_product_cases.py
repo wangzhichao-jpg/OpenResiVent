@@ -34,6 +34,14 @@ def test_free_cooling():
     assert result["cooling_with_bypass_j"] == pytest.approx(result["cooling_without_bypass_j"])
 
 
+def test_vav_list_is_engineering_text_not_citation():
+    from openresivent.report.operation_comparison import render
+
+    text = render("vav_comparison", {"dust_g": [0, 5, 30, 35, 40]}, {"rows": [], "cities": {}})
+    assert "0、5、30、35、40" in text
+    assert "[0, 5, 30, 35, 40]" not in text
+
+
 def test_vav():
     c = ControlConfig(fan_model="paper_digitized")
     for g in range(0, 41, 5):

@@ -5,6 +5,7 @@ import re
 
 import yaml
 
+from openresivent.core.book_refs import book_ref, equation_label
 from openresivent.core.provenance import parameter_data_path
 
 
@@ -92,14 +93,14 @@ def _input_rows(inputs: dict, module: str) -> list[str]:
                 unit = "体积分数"
             source = "假设，需作者确认"
             if module == "tracer" and (path.startswith("two_point.") or path == "background"):
-                source = "书稿原文 6.2.1"
+                source = f"书稿原文 {book_ref('sections', 'tracer_example')}"
             elif module == "co2" and key in (
                 "occupants",
                 "co2_l_h_person",
                 "co2_outdoor_ppm",
                 "co2_limit_ppm",
             ):
-                source = "书稿原文 2.3.2"
+                source = f"书稿原文 {book_ref('sections', 'co2_example')}"
             elif (
                 key == "limit_ppm"
                 and value == 1000
@@ -112,11 +113,23 @@ def _input_rows(inputs: dict, module: str) -> list[str]:
                 raise ValueError(f"缺少参数元数据：{key}")
             meta = metadata[key]
             unit = meta["unit"]
-            text = (
-                _display_number(value, meta["digits"])
-                if isinstance(value, (int, float)) and not isinstance(value, bool)
-                else {"sedentary": "久坐"}.get(str(value), str(value))
-            )
+            labels = {
+                "sedentary": "久坐",
+                "living": "起居室",
+                "bedroom": "卧室",
+                "south": "南侧室外",
+                "north": "北侧室外",
+                "kitchen": "厨房",
+                "bath": "卫生间",
+            }
+            if value is None:
+                text = "—"
+            elif isinstance(value, bool):
+                text = "是" if value else "否"
+            elif isinstance(value, (int, float)):
+                text = _display_number(value, meta["digits"])
+            else:
+                text = labels.get(str(value), str(value))
             text = text.replace("|", "\\|")
             label, symbol = meta["name"], meta["symbol"]
             if key == "area_m2":
@@ -192,6 +205,32 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         from openresivent.report.operation_comparison import render as render_operation
 
         return _scientific_latex(render_operation(module, inputs, result))
+    if module == "filter_pm10_period":
+        lines = [
+            "| 参数 | 符号 | 数值 | 单位 | 来源 |",
+            "|---|---|---:|---|---|",
+            f"| 临界积尘 | $M$ | {inputs['critical_dust_g']} | g | 论文2图9工况 |",
+            f"| 初始送风量 | $Q_0$ | {inputs['clean_flow_m3_h']} | m³/h | 论文2工况 |",
+            f"| 阈值送风量 | $Q_1$ | {inputs['dirty_flow_m3_h']} | m³/h | 论文2工况 |",
+            f"| 捕集效率 | $E$ | {inputs['capture_efficiency']} | — | 简化假设，需作者确认 |",
+            f"| 每日运行时间 | $t$ | {inputs['daily_hours']} | h/d | 连续运行假设 |",
+            "",
+            "**第一步：计算。**",
+            "",
+            "阻力翻倍时以平均风量近似质量守恒，未模拟逐时变化。",
+            r"$$T=10^6M/(C\overline QEt),\quad \overline Q=(Q_0+Q_1)/2$$",
+            "",
+            "| PM10 μg/m³ | 简化周期 d |",
+            "|---:|---:|",
+        ]
+        lines += [f"| {c} | {seconds / 86400:.2f} |" for c, seconds in result["period_s"].items()]
+        lines += [
+            "",
+            "论文2表5的城市供暖季逐时动态模拟值与上述恒浓度简化估算不是同一模型。",
+            "",
+            "本例不涉及条文判定。",
+        ]
+        return "\n".join(lines) + "\n"
     if module == "product_test":
         from openresivent.report.product import render as render_product
 
@@ -222,7 +261,7 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     lines = [f"### {title}", ""]
     if module == "duct_network":
         lines += [
-            "依据：书稿 4.1.3 及 JGJ/T 440-2018 第 4.5.2、4.5.3、5.2.1 条。",
+            f"依据：书稿 {book_ref('sections', 'duct_design')} 及 JGJ/T 440-2018 第 4.5.2、4.5.3、5.2.1 条。",
             "",
             "各管段计算结果：",
             "",
@@ -264,15 +303,15 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         )
     elif module == "co2":
         lines += [
-            "依据：书稿式 (2-3)、JGJ/T 440-2018 式 (4.2.2)。",
+            f"依据：书稿式 ({book_ref('equations', 'dilution')})、JGJ/T 440-2018 式 (4.2.2)。",
             "",
-            "由式 (2-3) 计算所需新风量。",
+            f"由式 ({book_ref('equations', 'dilution')}) 计算所需新风量。",
             "",
             f"总排放量 $M={inputs['occupants']}\\times{inputs['co2_l_h_person']}={float(inputs['occupants']) * float(inputs['co2_l_h_person']):g}$ L/h。",
             "",
             f"浓度差：$C-C_0=({inputs['co2_limit_ppm']}-{inputs['co2_outdoor_ppm']})\\times 10^{{-6}}={float(inputs['co2_limit_ppm']) - float(inputs['co2_outdoor_ppm']):g}\\times 10^{{-6}}$ L/L。",
             "",
-            f"$$ G=\\frac{{M}}{{C-C_0}}=\\frac{{{float(inputs['occupants']) * float(inputs['co2_l_h_person']):g} \\text{{ L/h}}}}{{{float(inputs['co2_limit_ppm']) - float(inputs['co2_outdoor_ppm']):g}\\times10^{{-6}}}}={result['flow_m3_s'] * 3600 * 1000:.6g} \\text{{ L/h}}={result['flow_m3_s'] * 3600:.6g} \\text{{ m}}^3/\\text{{h}} \\tag{{2-4}} $$",
+            f"$$ G=\\frac{{M}}{{C-C_0}}=\\frac{{{float(inputs['occupants']) * float(inputs['co2_l_h_person']):g} \\text{{ L/h}}}}{{{float(inputs['co2_limit_ppm']) - float(inputs['co2_outdoor_ppm']):g}\\times10^{{-6}}}}={result['flow_m3_s'] * 3600 * 1000:.6g} \\text{{ L/h}}={result['flow_m3_s'] * 3600:.6g} \\text{{ m}}^3/\\text{{h}} \\qquad {equation_label('co2_example')} $$",
             "",
             f"结果：{result['flow_m3_s'] * 3600:.6g} m³/h。",
             "",
@@ -282,7 +321,7 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         lines += [
             "依据：JGJ/T 440-2018 第 4.2.1–4.2.3、5.2.1 条；人员法另见所启用规则包。",
             "",
-            "$$ Q_d=\\max(Fhn,\\sum Q_{卧}+Q_{起},Q_{B,户}) \\tag{M1-1} $$",
+            r"$$ Q_d=\max(F\,h\,n,\sum Q_{\text{卧}}+Q_{\text{起}},Q_{B,\text{户}}) \tag{M1-1} $$",
             "",
             f"代入：居住面积 {inputs['area_m2']} m²，净高 {inputs['height_m']} m；全户换气次数法 {result['whole_A'] * 3600:.4f} m³/h，房间合计 {result['room_total'] * 3600:.4f} m³/h。",
             "",
@@ -327,7 +366,7 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
             "",
             "各路径代入：",
             "",
-            "$$Q_A=Fhn,\\quad Q_B=30N,\\quad Q_C=\\frac{M}{C-C_0},\\quad Q_D=\\frac{\\sum EF_iA_i}{C_{lim}-C_0} \\tag{M1-2}$$",
+            r"$$Q_A=F\,h\,n,\quad Q_B=30N,\quad Q_C=\frac{M}{C-C_0},\quad Q_D=\frac{\sum EF_iA_i}{C_{lim}-C_0} \tag{M1-2}$$",
             "",
         ]
         for idx, (source, room) in enumerate(
@@ -384,9 +423,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
             )
     elif module == "tracer":
         lines += [
-            "依据：书稿式 (6-11) 至 (6-17)。",
+            f"依据：书稿式 ({book_ref('equations', 'tracer_start')}) 至 ({book_ref('equations', 'tracer_end')})。",
             "",
-            "由式 (6-12) 计算两点浓度对应的换气次数。",
+            f"由式 ({book_ref('equations', 'tracer_two_point')}) 计算两点浓度对应的换气次数。",
             "",
             f"代入：初始 {inputs['two_point']['initial']} ppm，末值 {inputs['two_point']['final']} ppm，背景 {inputs['background']} ppm，时间 {inputs['two_point']['elapsed_s']} s = {float(inputs['two_point']['elapsed_s']) / 3600:g} h。",
             "",
@@ -394,7 +433,7 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         initial = float(inputs["two_point"]["initial"]) - float(inputs["background"])
         final = float(inputs["two_point"]["final"]) - float(inputs["background"])
         lines += [
-            f"由式 (6-12)，$\\ln({initial:g})={math.log(initial):.3f}$，$\\ln({final:g})={math.log(final):.3f}$，",
+            f"由式 ({book_ref('equations', 'tracer_two_point')})，$\\ln({initial:g})={math.log(initial):.3f}$，$\\ln({final:g})={math.log(final):.3f}$，",
             f"故 $ACH=({math.log(initial):.3f}-{math.log(final):.3f})/{float(inputs['two_point']['elapsed_s']) / 3600:g}={result['two_point_s_1'] * 3600:.2f}$ h⁻¹。",
             "",
             "本例不涉及条文判定。",
@@ -402,9 +441,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     elif module == "transient":
         lines.extend(
             [
-                "依据：书稿式 2-16 至 2-18。",
+                f"依据：书稿式 ({book_ref('equations', 'transient_start')}) 至 ({book_ref('equations', 'transient_end')})。",
                 "",
-                "$$C(t)=C_s+(C_i-C_s)e^{-Gt/V},\\quad C_s=C_0+M/G \\tag{2-18}$$",
+                "$$C(t)=C_s+(C_i-C_s)e^{-Gt/V},\\quad C_s=C_0+M/G$$",
                 "",
                 f"代入：V={inputs['volume_m3']} m³，G={inputs['flow_m3_h']} m³/h，初始={inputs['initial_ug_m3']} μg/m³，室外={inputs['outdoor_ug_m3']} μg/m³。",
                 "",
@@ -416,9 +455,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     elif module == "health_pah":
         lines.extend(
             [
-                "依据：书稿式 2-2、2-1a；Yang 等（2024）第8–10页。",
+                f"依据：书稿式 ({book_ref('equations', 'teq')})、({book_ref('equations', 'risk_concentration')})；文献[4]第 8–10 页。",
                 "",
-                "$$ TEQ=\\sum_i C_iTEF_i,\\quad ICR=TEQ\\cdot IUR\\cdot f \\tag{2-2}$$",
+                "$$ TEQ=\\sum_i C_iTEF_i,\\quad ICR=TEQ\\cdot IUR\\cdot f $$",
                 "",
                 "代入多环芳烃浓度（ng/m³）："
                 + "，".join(
@@ -445,9 +484,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     elif module == "air_age":
         lines.extend(
             [
-                "依据：书稿式 6-2、6-8、6-9。",
+                f"依据：书稿式 ({book_ref('equations', 'air_age_occupied')})、({book_ref('equations', 'air_age_mean')})、({book_ref('equations', 'air_age_nominal')})。",
                 "",
-                "$$\\eta_a=\\frac{\\tau_n}{2\\bar\\tau} \\tag{6-2}$$",
+                "$$\\eta_a=\\frac{\\tau_n}{2\\bar\\tau}$$",
                 "",
                 f"代入：局部空气龄 {[round(float(age), 2) for age in result['local_ages_s']]} s，体积 {inputs['volumes_m3']} m³，名义空气龄 {inputs['nominal_age_s']} s。",
                 "",
@@ -461,9 +500,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     elif module == "injection":
         lines.extend(
             [
-                "依据：书稿式 6-15、6-16、6-20。",
+                f"依据：书稿式 ({book_ref('equations', 'injection_start')})、({book_ref('equations', 'injection_next')})、({book_ref('equations', 'injection_end')})。",
                 "",
-                "$$Q=\\frac{q}{C_i-C_o} \\tag{6-20}$$",
+                "$$Q=\\frac{q}{C_i-C_o}$$",
                 "",
                 f"代入：浓度 {inputs['indoor_ppm']} − {inputs['outdoor_ppm']} ppm；恒注入 {inputs['injection_l_min']} L/min，恒浓度注入 {inputs['controlled_injection_l_min']} L/min。",
                 "",
@@ -475,9 +514,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
     elif module == "airflow_measure":
         lines.extend(
             [
-                "依据：书稿式 6-18、6-19（单位由 m³/s 换算为 m³/h）。",
+                f"依据：书稿式 ({book_ref('equations', 'duct_measure_start')})、({book_ref('equations', 'duct_measure_end')})（单位由 m³/s 换算为 m³/h）。",
                 "",
-                "$$ Q=\\bar v A,\\qquad Q_{eff}=\\bar v A_{eff} C_d \\tag{6-19} $$",
+                "$$ Q=\\bar v A,\\qquad Q_{eff}=\\bar v A_{eff} C_d $$",
                 "",
                 f"代入风管：{inputs['duct_velocity_m_s']} m/s × {inputs['duct_area_m2']} m²；风口：{inputs['terminal_velocity_m_s']} m/s × {inputs['terminal_area_m2']} m² × {inputs['terminal_coefficient']}。",
                 "",
@@ -491,7 +530,7 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
             [
                 "依据：JGJ/T 440-2018 第7.3.4–7.3.7条、GB 55015-2021 第6.3.13条（转述）。",
                 "",
-                "$$\\delta=(Q_{实}-Q_{设})/Q_{设}\\times100\\% \\tag{A-1}$$",
+                r"$$\delta=(Q_{\text{实}}-Q_{\text{设}})/Q_{\text{设}}\times100\% \tag{A-1}$$",
                 "",
                 f"代入总风量：({inputs['total_measured_m3_h']} − {inputs['total_design_m3_h']}) / {inputs['total_design_m3_h']}；风口：({inputs['terminal_measured_m3_h']} − {inputs['terminal_design_m3_h']}) / {inputs['terminal_design_m3_h']}。",
                 "",
@@ -507,9 +546,9 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         )
     elif module == "network":
         lines += [
-            "依据：书稿式 (3-6)、(3-7) 和 (5-1)。",
+            f"依据：书稿式 ({book_ref('equations', 'network_continuity')})、({book_ref('equations', 'network_power')}) 和 ({book_ref('equations', 'network_shaft')})。",
             "",
-            "$$ \\sum_j \\dot m_{ij}=0,\\quad Q=C_dA\\sqrt{2|\\Delta p|/\\rho}\\operatorname{sign}(\\Delta p) \\tag{3-6} $$",
+            "$$ \\sum_j \\dot m_{ij}=0,\\quad Q=C_dA\\sqrt{2|\\Delta p|/\\rho}\\operatorname{sign}(\\Delta p) $$",
             "",
             f"输入：{len(inputs['zones'])} 个节点、{len(inputs['links'])} 条连接。",
             "",
@@ -527,7 +566,8 @@ def render(title: str, module: str, inputs: dict, result: dict) -> str:
         raise ValueError("未知模块")
     # 已编号公式仅在文字中引用，演算式自身不重复编号。
     body = "\n".join(lines[2:])
-    body = re.sub(r"\\tag\{(?!2-4\})[^}]+\}", "", body)
+    kept_tag = re.escape(book_ref("equations", "co2_example"))
+    body = re.sub(rf"\\tag\{{(?!{kept_tag}\}})[^}}]+\}}", "", body)
     body = (
         body.replace("GBT18883-2022", "GB/T 18883-2022")
         .replace("GBT51350-2019", "GB/T 51350-2019")

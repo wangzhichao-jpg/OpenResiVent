@@ -38,6 +38,8 @@ def desktop():
             while thread.is_alive():
                 thread.join(0.5)
         else:
+            # pywebview 默认取消下载；启用后由本机窗口显示保存对话框。
+            webview.settings["ALLOW_DOWNLOADS"] = True
             webview.create_window("住宅通风设计", url)
             webview.start()
     except KeyboardInterrupt:

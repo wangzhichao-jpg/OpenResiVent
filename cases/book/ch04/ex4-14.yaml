@@ -1,0 +1,18 @@
+meta:
+  id: ex4-14
+  title: 滤网更换周期的质量守恒估算
+  book_ref: '@book'
+  rules: []
+module: filter_pm10_period
+input:
+  critical_dust_g: 34.2
+  clean_flow_m3_h: 350
+  dirty_flow_m3_h: 297.5
+  capture_efficiency: 1.0
+  daily_hours: 24
+  pm10_ug_m3: [20, 30, 50, 70, 90]
+  literature_cities:
+    - {climate: 严寒地区, city: 哈尔滨, pm10_ug_m3: 68, load_increase_percent: 24.1, days: 64}
+    - {climate: 寒冷地区, city: 北京, pm10_ug_m3: 65, load_increase_percent: 13.1, days: 71}
+    - {climate: 夏热冬冷地区, city: 上海, pm10_ug_m3: 49, load_increase_percent: 10.9, days: 81}
+output: {markdown: true}

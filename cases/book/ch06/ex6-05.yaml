@@ -1,7 +1,7 @@
 meta:
   id: ex6-05
   title: 住宅新风验收双轨演示
-  book_ref: JGJ/T 440-2018 7.3.4–7.3.7；GB 55015-2021 6.3.13
+  book_ref: '@book'
 module: acceptance_synthetic
 input:
   start: '2026-01-01T00:00:00'

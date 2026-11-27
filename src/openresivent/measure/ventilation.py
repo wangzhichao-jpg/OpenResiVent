@@ -1,4 +1,4 @@
-"""通风测试基本方法；依据书稿 6.1、6.3。"""
+"""通风测试基本方法；书稿编号见 documentation.measurement。"""
 
 
 def tracer_flow(injection: float, indoor: float, outdoor: float) -> float:

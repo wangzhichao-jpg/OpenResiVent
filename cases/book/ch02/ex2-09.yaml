@@ -1,7 +1,7 @@
 meta:
   id: ex2-09
   title: 住宅风管系统设计计算
-  book_ref: 书稿2.5.2；书中未给定数值算例
+  book_ref: '@book'
   rules: [JGJT440-2018]
 module: duct_network
 input:

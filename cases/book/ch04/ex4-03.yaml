@@ -1,7 +1,7 @@
 meta:
   id: ex4-03
   title: 四城市热回收效率与全年新风负荷
-  book_ref: 书稿4.4.1及4.6；气象为公开 TMYx，设备参数为假设
+  book_ref: '@book'
   rules: []
 module: energy_erv
 input:

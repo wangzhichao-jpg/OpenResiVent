@@ -1,7 +1,7 @@
 meta:
   id: ex6-01
   title: 示踪气体浓度衰减示例
-  book_ref: 书稿6.2.1及6.2.5
+  book_ref: '@book'
   rules: []
 module: tracer
 input:

@@ -537,7 +537,7 @@ def annual(
 
 
 def saving_ratio(baseline: dict, alternative: dict) -> float:
-    """年 HVAC 电能与风机电能 J → 综合节能率，无量纲；书稿 4.3.3 式 4.9。"""
+    """年 HVAC 电能与风机电能 J → 综合节能率，无量纲；书稿编号见 documentation.energy_saving。"""
     b = baseline["annual"]["hvac_electric_j"] + baseline["annual"]["fan_j"]
     a = alternative["annual"]["hvac_electric_j"] + alternative["annual"]["fan_j"]
     if b <= 0:

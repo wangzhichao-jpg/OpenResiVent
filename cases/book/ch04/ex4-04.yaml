@@ -1,7 +1,7 @@
 meta:
   id: ex4-04
   title: 三城市滤网积尘与更换周期
-  book_ref: 书稿4.4.2；孙晓雨等2024第6页式9和第9页表5
+  book_ref: '@book'
   rules: []
 module: recovery_fouling
 input:

@@ -33,7 +33,7 @@ def test_fragment_style(name, tmp_path):
     fragment = (tmp_path / (case.stem + ".md")).read_text()
     assert "| 参数 | 符号 | 数值 | 单位 | 来源 |" in fragment
     assert "### " not in fragment
-    assert (r"\tag{2-4}" in fragment) == (case.stem == "ex2-01")
+    assert (r"(2\text{-}7)" in fragment) == (case.stem == "ex2-01")
     table = fragment.split("| 参数 | 符号 | 数值 | 单位 | 来源 |", 1)[1].split("**计算**", 1)[0]
     table = "| 参数 | 符号 | 数值 | 单位 | 来源 |" + table
     assert "occupants" not in table and "height_m" not in table
@@ -49,7 +49,7 @@ def test_fragment_style(name, tmp_path):
         ]
         if not matching and fields[0].endswith("面积"):
             matching = [metadata["area_m2"]]
-        assert matching and any(v["unit"] == fields[3] for v in matching)
+        assert matching and any(v["unit"].replace("⁻¹", "$^{-1}$") == fields[3] for v in matching)
         assert "1e+03" not in fields[2]
         if fields[3] == "—":
             assert any(v.get("dimensionless") is True for v in matching)
@@ -73,4 +73,5 @@ def test_fragment_style(name, tmp_path):
         data = json.loads((tmp_path / "ex2-02.json").read_text())
         assert data["bedrooms"][0]["selected"] * 3600 == pytest.approx(30)
         assert data["hcho_example"]["selected"] * 3600 == pytest.approx(3 / 0.07)
-        assert "由甲醛法控制" in fragment and "需作者确认" in fragment
+        assert "由甲醛法控制" in fragment and "示例设定" in fragment
+        assert "需作者确认" not in fragment

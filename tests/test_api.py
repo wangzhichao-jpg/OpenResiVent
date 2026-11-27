@@ -43,6 +43,21 @@ def test_run(tmp_path):
     assert rows and all(r["standard"] and r["clause"] and r["requirement"] for r in rows)
 
 
+def test_dwelling_result_uses_utf8_on_gbk_system(monkeypatch):
+    payload = case("ch05", "ex5-07")
+    original = Path.read_text
+
+    def read_as_windows(self, encoding=None, errors=None):
+        if self.name == "ex5-07.json" and encoding is None:
+            return original(self, encoding="gbk", errors=errors)
+        return original(self, encoding=encoding, errors=errors)
+
+    monkeypatch.setattr(Path, "read_text", read_as_windows)
+    response = TestClient(app).post("/run", json=payload)
+    assert response.status_code == 200, response.text
+    assert "scenarios" in response.json()
+
+
 def test_public_names_and_fields():
     client = TestClient(app)
     modules = client.get("/modules").json()["modules"]

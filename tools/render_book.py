@@ -20,6 +20,15 @@ def main():
             "计算值为示例或指定工况，来源以算例和输入表为准。",
         ]
         for case in sorted(chapter.glob("ex*.yaml")):
+            if case.stem == "ex6-06":
+                # 清除此前生成的旧位置文件，正式书稿和源算例不受影响。
+                for path in (
+                    out / chapter.name / "ex6-06.md",
+                    out / chapter.name / "ex6-06.json",
+                    out / chapter.name / ".appendix/ex6-06.md",
+                ):
+                    path.unlink(missing_ok=True)
+                continue
             dest = out / chapter.name
             try:
                 run(case, dest)

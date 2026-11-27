@@ -1,7 +1,7 @@
 meta:
   id: ex2-06
   title: 多环芳烃毒性当量与吸入风险示例
-  book_ref: 书稿2.2.2至2.2.3；Yang 等 2024 第8–10页
+  book_ref: '@book'
   rules: []
 module: health_pah
 input:

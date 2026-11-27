@@ -1,7 +1,7 @@
 meta:
   id: ex2-01
   title: 三口之家二氧化碳浓度法
-  book_ref: 书稿2.3.2式2-4
+  book_ref: '@book'
   rules: [JGJT440-2018]
 module: co2
 input:

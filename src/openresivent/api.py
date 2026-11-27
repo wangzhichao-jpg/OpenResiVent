@@ -487,7 +487,9 @@ async def run_case(case: Case, request: Request, response: Response):
         with TemporaryDirectory(prefix="orv-api-") as tmp:
             path = _prepare(case, Path(tmp))
             run(path, Path(tmp) / "out")
-            result = json.loads((Path(tmp) / "out" / f"{case.meta.id}.json").read_text())
+            result = json.loads(
+                (Path(tmp) / "out" / f"{case.meta.id}.json").read_text(encoding="utf8")
+            )
             canonical = json.dumps(
                 case.model_dump(), sort_keys=True, ensure_ascii=False, separators=(",", ":")
             ).encode()
@@ -517,6 +519,27 @@ async def run_case(case: Case, request: Request, response: Response):
         raise HTTPException(
             status_code=422, detail=[{"path": "input", "message": "参数类型、范围或组合无效"}]
         ) from exc
+
+
+@app.post("/export-case")
+def export_case_endpoint(case: Case):
+    """只在本机进程中生成案例包，不发送到外部。"""
+    from openresivent.case_bundle import export_case
+
+    if "device_package" in case.input:
+        raise HTTPException(status_code=422, detail="图形导出不接受本机设备路径，请使用命令行")
+    try:
+        with TemporaryDirectory(prefix="orv-export-") as tmp:
+            root = Path(tmp)
+            path = _prepare(case, root)
+            package = export_case(path, root / "case.orvcase")
+            return Response(
+                content=package.read_bytes(),
+                media_type="application/zip",
+                headers={"Content-Disposition": 'attachment; filename="case.orvcase"'},
+            )
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        raise HTTPException(status_code=422, detail="算例无法导出，请核对输入") from exc
 
 
 @app.post("/report")
@@ -629,7 +652,7 @@ def sweep_progress(job_id: str, request: Request):
     db = Path(state["output"]) / "samples.sqlite3"
     if db.exists():
         try:
-            with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+            with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
                 state["completed"] = conn.execute("select count(*) from samples").fetchone()[0]
         except sqlite3.Error:
             pass

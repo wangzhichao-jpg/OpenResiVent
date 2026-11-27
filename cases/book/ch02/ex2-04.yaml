@@ -1,7 +1,7 @@
 meta:
   id: ex2-04
   title: 烹饪后颗粒物非稳态稀释
-  book_ref: 书稿2.4.2式2-18
+  book_ref: '@book'
   rules: []
 module: transient
 input:

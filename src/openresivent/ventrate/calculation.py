@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from openresivent.core.book_refs import book_ref
 from openresivent.ventrate.pollutant import steady_flow
 
 
@@ -145,7 +146,7 @@ def calculate_dwelling(
             "A": "JGJ/T 440-2018 4.2.1",
             "B": "GB/T 18883-2022",
             "C": "JGJ/T 440-2018 4.2.2",
-            "D": "书稿式2-3与GB/T 18883-2022表1",
+            "D": f"书稿式{book_ref('equations', 'dilution')}与GB/T 18883-2022表1",
             "design": "JGJ/T 440-2018 4.2.3",
             "fan": "JGJ/T 440-2018 5.2.1",
         },

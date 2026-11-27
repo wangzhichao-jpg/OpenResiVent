@@ -7,9 +7,12 @@ import itertools
 import json
 import math
 import multiprocessing
+import os
 import sqlite3
+import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -82,7 +85,9 @@ def _execute(payload):
         p = Path(tmp) / "case.yaml"
         p.write_text(yaml.safe_dump(c, allow_unicode=True), encoding="utf8")
         run(p, Path(tmp) / "out")
-        output = json.loads((Path(tmp) / "out" / f"{c['meta']['id']}.json").read_text())
+        output = json.loads(
+            (Path(tmp) / "out" / f"{c['meta']['id']}.json").read_text(encoding="utf8")
+        )
     values = {k: get_path(output, path) for k, path in metrics.items()}
     if any(
         isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x)
@@ -184,6 +189,53 @@ def statistics(rows, spec):
     return result
 
 
+@contextmanager
+def output_lock(path, *, platform=None):
+    """独占输出目录锁；异常或进程结束时由操作系统释放。"""
+    try:
+        guard = Path(path).open("a+b")  # noqa: SIM115 - 关闭异常不得覆盖原始异常
+    except OSError as exc:
+        raise ValueError("输出目录正被另一扫描使用") from exc
+    try:
+        windows = (platform or os.name) == "nt"
+        if windows:
+            import msvcrt
+        else:
+            import fcntl
+
+        try:
+            if windows:
+                # Windows 允许锁定文件末尾以外的字节；不得先读写已被锁定的字节。
+                guard.seek(0)
+                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise ValueError("输出目录正被另一扫描使用") from exc
+        try:
+            yield
+        finally:
+            original = sys.exc_info()[1]
+            try:
+                if windows:
+                    guard.seek(0)
+                    msvcrt.locking(guard.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(guard.fileno(), fcntl.LOCK_UN)
+            except Exception as exc:
+                if original is None:
+                    raise
+                original.add_note(f"释放扫描锁时另有错误：{exc}")
+    finally:
+        original = sys.exc_info()[1]
+        try:
+            guard.close()
+        except Exception as exc:
+            if original is None:
+                raise
+            original.add_note(f"关闭扫描锁文件时另有错误：{exc}")
+
+
 def run_sweep(spec, base, out, workers=1):
     """执行扫描并持久续算；base 为完整案例对象，out 为唯一输出目录。"""
     from openresivent import __version__
@@ -244,11 +296,7 @@ def run_sweep(spec, base, out, workers=1):
             ensure_ascii=False,
         ).encode()
     ).hexdigest()
-    lock = out / ".sweep.lock"
-    import fcntl
-
-    with lock.open("a") as guard:
-        fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with output_lock(out / ".sweep.lock"):
         db = sqlite3.connect(out / "samples.sqlite3")
         try:
             db.execute("create table if not exists meta (fingerprint text)")

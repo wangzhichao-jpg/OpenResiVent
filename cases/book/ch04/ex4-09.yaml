@@ -1,7 +1,7 @@
 meta:
   id: ex4-09
   title: 卧室送风末端噪声预测
-  book_ref: 书稿4.5节；设备及声学参数为假设示例
+  book_ref: '@book'
   rules: [GB55016-2021]
 module: duct_noise
 input:

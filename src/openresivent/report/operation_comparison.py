@@ -1,5 +1,7 @@
 """第4章附加算例书稿演算。"""
 
+from openresivent.core.book_refs import book_ref
+
 META = {
     "design_m3_h": ("设计风量", "Q_d", "m³/h"),
     "dust_g": ("积尘量序列", "m", "g"),
@@ -33,9 +35,10 @@ def render(module: str, d: dict, r: dict) -> str:
     lines = ["| 参数 | 符号 | 数值 | 单位 | 来源 |", "|---|---|---:|---|---|"]
     for key, value in d.items():
         label, symbol, unit = META[key]
-        lines.append(
-            f"| {label} | ${symbol}$ | {names.get(str(value), value)} | {unit} | 假设，需作者确认 |"
+        display = (
+            "、".join(map(str, value)) if isinstance(value, list) else names.get(str(value), value)
         )
+        lines.append(f"| {label} | ${symbol}$ | {display} | {unit} | 假设，需作者确认 |")
     lines += ["", "**第一步：计算。**"]
     if module == "vav_comparison":
         lines += [
@@ -71,7 +74,7 @@ def render(module: str, d: dict, r: dict) -> str:
     elif module == "natural_cooling":
         lines += [
             r"$$Q=\dot m(h_o-h_i),\quad E=\sum\max(0,Q)\Delta t$$",
-            "书稿4.6.2引用的广州连续机械通风耗冷量增加约16%为 DeST-h 整栋建筑模拟的文献值，不由本算例计算。",
+            f"书稿{book_ref('sections', 'cooling_comparison')}引用的广州连续机械通风耗冷量增加约16%为 DeST-h 整栋建筑模拟的文献值，不由本算例计算。",
             f"全年室外焓低于室内 {r['free_cooling_hours']} h；在固定室内状态、连续机械风量及理想利用下，设置焓交换器不旁通的自然冷却潜力为 {r['free_cooling_without_bypass_j'] / 3.6e6:.2f} kWh，焓差旁通后为 {r['free_cooling_with_bypass_j'] / 3.6e6:.2f} kWh，增加 {r['bypass_extra_free_cooling_j'] / 3.6e6:.2f} kWh。",
             f"全年新风正冷负荷不旁通与焓差旁通分别为 {r['cooling_without_bypass_j'] / 3.6e6:.2f}、{r['cooling_with_bypass_j'] / 3.6e6:.2f} kWh；本计算正负负荷分开，不能把自然冷却潜力直接算作已实现节能。",
             "**敏感性说明：** 旁通可用冷量随室内状态及焓交换效率变化；本例未考虑建筑冷负荷上限、空调启停和蓄冷，须另行核算。",

@@ -95,6 +95,61 @@ def execute(case: Case, case_path: Path) -> tuple[dict, dict]:
 
     case = case.model_copy(update={"module": internal(case.module)})
     data = case.input
+    if "device_package" in data:
+        from openresivent.device import read_package
+
+        path = Path(data["device_package"])
+        package = path if path.is_absolute() else case_path.parent / path
+        manifest, parameters, _, _, _ = read_package(package)
+        data = dict(data)
+        data.pop("device_package")
+        if case.module in ("p2_dwelling", "makeup_design") and manifest["device_type"] == "油烟机":
+            if not isinstance(parameters.get("flow_m3_h"), (int, float)):
+                raise ValueError("油烟机设备包须提供单一额定风量")
+            data["hood_m3_h"] = parameters["flow_m3_h"]
+        elif case.module == "duct_network" and manifest["device_type"] in ("新风机", "风机"):
+            flow, pressure = parameters.get("flow_m3_h"), parameters.get("pressure_pa")
+            if (
+                not isinstance(flow, (float, int))
+                or not isinstance(pressure, (float, int))
+                or pressure <= 0
+            ):
+                raise ValueError("风机包须提供自由风量和关闭压力")
+            data["fan"] = {"free_flow_m3_h": flow, "shutoff_pressure_pa": pressure}
+        elif (
+            case.module in ("energy_erv", "energy_control") and manifest["device_type"] == "新风机"
+        ):
+            efficiency = parameters.get("efficiency")
+            if not isinstance(efficiency, (int, float)):
+                raise ValueError("新风机包须提供显热交换效率")
+            data["sensible_efficiency"] = efficiency
+        elif case.module == "shaft" and manifest["device_type"] == "止回阀":
+            leak = parameters.get("leakage_m3_h")
+            if not isinstance(leak, (float, int)):
+                raise ValueError("止回阀包须提供 250 Pa 下漏风量")
+            data["valve_leakage_m3_h"] = leak
+        else:
+            raise ValueError("设备包类型与计算模块不匹配")
+    if case.module == "filter_pm10_period":
+        from openresivent.recovery.fouling import mass_balance_period
+
+        mean = (float(data["clean_flow_m3_h"]) + float(data["dirty_flow_m3_h"])) / 2 / 3600
+        periods = {
+            str(c): mass_balance_period(
+                float(data["critical_dust_g"]) / 1000,
+                float(c) * 1e-9,
+                mean,
+                capture_efficiency=float(data["capture_efficiency"]),
+                duty_fraction=float(data["daily_hours"]) / 24,
+                particulate="PM10",
+            )["period_s"]
+            for c in data["pm10_ug_m3"]
+        }
+        return {
+            "period_s": periods,
+            "mean_flow_m3_s": mean,
+            "literature_cities": data["literature_cities"],
+        }, {}
     if case.module == "duct_noise":
         from openresivent.duct.noise import noise_case
 
@@ -153,7 +208,7 @@ def execute(case: Case, case_path: Path) -> tuple[dict, dict]:
         )
 
         d = data
-        return {
+        result = {
             "exchange": exchange_efficiency(
                 d["supply_mass_kg_s"],
                 d["exhaust_mass_kg_s"],
@@ -171,7 +226,35 @@ def execute(case: Case, case_path: Path) -> tuple[dict, dict]:
             "purification": purification_efficiency(
                 d["test_flow_m3_h"] / 3600, d["pm25_efficiency"], d["test_power_w"], d["kind"]
             ),
-        }, {"JGJT440-2018": "2018"}
+        }
+        if "season" in d:
+            if d["season"] not in ("heating", "cooling"):
+                raise ValueError("季节须为 heating 或 cooling")
+            for key in (
+                "nominal_sensible",
+                "nominal_total",
+                "nominal_flow_m3_h",
+                "nominal_power_w",
+            ):
+                if float(d[key]) <= 0:
+                    raise ValueError("名义参数须为正")
+            if max(float(d["nominal_sensible"]), float(d["nominal_total"])) > 1:
+                raise ValueError("名义效率须不大于1")
+            exchange = result["exchange"]
+            limits = {
+                "sensible": 0.65 if d["season"] == "heating" else 0.60,
+                "total": 0.55 if d["season"] == "heating" else 0.50,
+            }
+            result["selection_checks"] = {
+                "sensible_nominal": exchange["sensible"] >= 0.9 * d["nominal_sensible"],
+                "total_nominal": exchange["total"] >= 0.9 * d["nominal_total"],
+                "sensible_season": exchange["sensible"] > limits["sensible"],
+                "total_season": exchange["total"] > limits["total"],
+                "flow_nominal": d["test_flow_m3_h"] >= 0.95 * d["nominal_flow_m3_h"],
+                "power_nominal": d["test_power_w"] <= 1.10 * d["nominal_power_w"],
+                "season_limits": limits,
+            }
+        return result, {"JGJT440-2018": "2018"}
     if case.module.startswith("p3_"):
         from openresivent.ventrate.p3_examples import run
 

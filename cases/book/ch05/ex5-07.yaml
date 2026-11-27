@@ -1,7 +1,7 @@
 meta:
   id: ex5-07
   title: 新风系统与油烟机压差耦合及补风联锁
-  book_ref: 拟新增 5.5；全部设备与户型为假设示例，非实测
+  book_ref: '@book'
   rules: []
 module: dwelling_pressure
 input:

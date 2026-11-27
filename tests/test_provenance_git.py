@@ -9,7 +9,8 @@ def test_case_repository_and_dirty(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "Test"], check=True)
     subprocess.run(
-        ["git", "-C", str(tmp_path), "config", "user.email", "test" + chr(64) + "example.invalid"], check=True
+        ["git", "-C", str(tmp_path), "config", "user.email", "test" + chr(64) + "example.invalid"],
+        check=True,
     )
     case = tmp_path / "case.yaml"
     case.write_text("test", encoding="utf8")

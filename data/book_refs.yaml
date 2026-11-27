@@ -1,0 +1,90 @@
+# 当前书稿编号：只记录已核对的编号和算例溯源，不含书稿正文。
+equations:
+  teq: '2-5'
+  risk_concentration: '2-1a'
+  dilution: '2-6'
+  co2_example: '2-7'
+  natural_single: '2-10'
+  natural_double: '2-11'
+  transient_start: '2-19'
+  transient_end: '2-21'
+  shaft_pressure: '5-4'
+  fan_curve: '5-5'
+  network_continuity: '3-3'
+  network_power: '3-4'
+  cross_opening: '3-6'
+  network_shaft: '5-1'
+  air_age_occupied: '6-2'
+  air_age_mean: '6-8'
+  air_age_nominal: '6-9'
+  tracer_start: '6-11'
+  tracer_two_point: '6-12'
+  tracer_end: '6-17'
+  injection_start: '6-15'
+  injection_next: '6-16'
+  injection_end: '6-20'
+  duct_measure_start: '6-18'
+  duct_measure_end: '6-19'
+sections:
+  co2_example: '2.3.2'
+  natural_infiltration: '3.5.2'
+  duct_design: '4.1.3'
+  erv_maintenance: '4.4.2'
+  cooling_comparison: '4.6.2'
+  shaft_stack: '5.2.1'
+  kitchen_fan: '5.3.1'
+  kitchen_makeup: '5.3.2'
+  tracer_example: '6.2.1'
+documentation:
+  dwelling_pressure: '书稿 3.1.4、5.3.2'
+  shaft_fan: '书稿 5.3.1'
+  shaft_valve: '书稿 5.4.1 表 5-10'
+  duct_hydraulics: '书稿 4.1.3 式 4.4–4.5'
+  network_elements: '书稿式 3-4、3-5；5.4.1 式 5-10'
+  contaminant_balance: '书稿 6.6.1'
+  energy_saving: '书稿 4.3.3 式 4.9'
+  network_solver: '书稿式 3-3 至 3-5'
+  wind_pressure: '书稿式 3-1'
+  risk_classification: '书稿 2.2.1.2'
+  measurement: '书稿 6.1、6.3'
+  tracer_decay: '书稿 6.2 式 6-11 至 6-17'
+  tracer_integral: '书稿式 6-17'
+tables:
+  ventilation_modes: '6-1'
+cases:
+  ex1-01: 书稿1.4.2；户型为自拟示例
+  ex2-01: 书稿2.3.2式2-7
+  ex2-02: 书稿2.3.2、示例 A7
+  ex2-03: 书稿2.3.2；三居室为自拟示例
+  ex2-04: 书稿2.4.2式2-19至2-21
+  ex2-06: 书稿2.2.2至2.2.3；Yang 等 2024 第8–10页
+  ex2-07: 书稿2.3.3；参数为假设示例
+  ex2-08: 书稿2.4.3；参数为假设示例
+  ex2-09: 书稿2.5.2；书中未给定数值算例
+  ex3-01: 书稿3.1.4.2表3-2
+  ex3-02: 书稿3.3.3；参数为假设示例
+  ex3-03: 书稿3.5.2；算例气象、风压及缝隙分布均为假设，非实测住户
+  ex3-04: 书稿3.4.4；指标风量为假设，阈值为论文读图
+  ex4-01: 书稿4.3.3；论文1第3、5、9、13页；风机曲线等为假设
+  ex4-02: 书稿4.3.4；模型及效率为假设
+  ex4-03: 书稿4.4.1及4.6；气象为公开 TMYx，设备参数为假设
+  ex4-04: 书稿4.4.2；孙晓雨等2024第6页式9和第9页表5
+  ex4-05: 书稿4.4.3；李剑东等2024第5页及第11页图10
+  ex4-06: 书稿4.4.1；示例 A9 给定示例，额定工况待核
+  ex4-07: 书稿4.6.2；室内状态及空间体积为假设
+  ex4-08: 书稿4.1.3；示例参数自拟
+  ex4-09: 书稿4.5.5；设备及声学参数为假设示例
+  ex4-10: 书稿4.5.1；新增示例，几何条件为假设
+  ex4-11: 书稿4.5.2；新增示例，设备与效率假设
+  ex4-12: 书稿4.4.2；效率为假设示例
+  ex4-13: 书稿4.5.3；示例数据为假设，需作者确认
+  ex4-14: 书稿4.4.2表4-8；论文2图9及表5
+  ex5-01: 书稿5.2.1；开口面积为自拟示例
+  ex5-02: 书稿5.3.1式5-5；理想二次曲线
+  ex5-07: 书稿5.3.2；全部设备与户型为假设示例，非实测
+  ex6-01: 书稿6.2.1及6.2.5
+  ex6-02: 书稿6.1、6.2.5
+  ex6-03: 书稿6.2.3、6.3.3
+  ex6-04: 书稿6.3.1–6.3.2
+  ex6-05: 书稿6.7.6；JGJ/T 440-2018 7.3.4–7.3.7；GB 55015-2021 6.3.13
+  ex6-07: 书稿6.1.1；房间和边界为示例值需作者确认

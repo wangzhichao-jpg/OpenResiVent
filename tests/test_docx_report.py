@@ -41,7 +41,7 @@ def test_report(tmp_path, chapter, case):
 
 
 def test_scan_all_parts(monkeypatch):
-    monkeypatch.setattr('openresivent.report.docx_report.load_private_terms', lambda: ('合成禁词',))
+    monkeypatch.setattr("openresivent.report.docx_report.load_private_terms", lambda: ("合成禁词",))
     for location in ("body", "table", "header", "footer"):
         doc = Document()
         if location == "body":
@@ -57,7 +57,7 @@ def test_scan_all_parts(monkeypatch):
 
 
 def test_unsupported(tmp_path):
-    p = ROOT / "cases/book/ch06/ex6-06.yaml"
+    p = ROOT / "cases/book/ch04/ex4-13.yaml"
     with pytest.raises(ValueError):
         generate(p, tmp_path / "x.docx")
     r = CliRunner().invoke(app, ["report", str(p), "--format", "pdf", "--out", str(tmp_path)])

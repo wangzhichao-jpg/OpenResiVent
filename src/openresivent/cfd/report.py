@@ -1,5 +1,7 @@
 """CFD 两种送排风布置的中文书稿片段。"""
 
+from openresivent.core.book_refs import book_ref
+
 
 def render(result: dict) -> str:
     """读取的 CFD 指标 → 可复核 Markdown。"""
@@ -21,7 +23,7 @@ def render(result: dict) -> str:
         )
     lines += [
         f"质量守恒相对误差：上送上排 {result['upper'].get('mass_balance_relative', 0):.3g}，上送下排 {result['lower'].get('mass_balance_relative', 0):.3g}。",
-        "书稿表6.1-1给出上送上排通常低于50%、上送下排约50%；本算例仅用于比较趋势，结果取决于风口、流量、扩散系数与边界。",
+        f"书稿表{book_ref('tables', 'ventilation_modes')}给出上送上排通常低于50%、上送下排约50%；本算例仅用于比较趋势，结果取决于风口、流量、扩散系数与边界。",
         "空气龄采用稳态被动标量，均匀有效扩散系数为假设，未考虑热浮力；并非现场验证。",
         "**敏感性说明：** 两种风口布置与三网格收敛分析体现几何和数值敏感性。",
         "本例不涉及条文判定。",

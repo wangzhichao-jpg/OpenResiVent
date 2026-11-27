@@ -60,11 +60,43 @@ def load_terms(path=None):
     return terms
 
 
+def book_authored_parts(text: str) -> list[str]:
+    """仅移除严格配对的算例标记及其内容；异常标记不得降级。"""
+    marker_start = re.compile(r"<!--\s*/?\s*resivent\b", re.IGNORECASE)
+    marker = re.compile(r"<!--\s*(/?)resivent:([A-Za-z0-9][A-Za-z0-9._-]*)\s*-->")
+    parts = []
+    previous = 0
+    current_id = None
+    for found in marker_start.finditer(text):
+        token = marker.match(text, found.start())
+        if token is None:
+            raise ValueError("书稿算例标记格式错误")
+        closing, ident = token.groups()
+        if not closing:
+            if current_id is not None:
+                raise ValueError("书稿算例标记不得嵌套")
+            parts.append(text[previous : token.start()])
+            current_id = ident
+        else:
+            if current_id is None:
+                raise ValueError("书稿算例标记存在孤立结束标记")
+            if ident != current_id:
+                raise ValueError("书稿算例标记 ID 不一致")
+            current_id = None
+            previous = token.end()
+    if current_id is not None:
+        raise ValueError("书稿算例标记存在孤立开始标记")
+    parts.append(text[previous:])
+    return parts
+
+
 def book_windows(book):
+    """对标记外作者正文逐段构建 50 字窗口，不跨越被剔除的算例。"""
     result = set()
     for path in sorted(book.glob("*.md")):
-        text = re.sub(r"\s+", "", path.read_text(encoding="utf8"))
-        result.update(text[i : i + 50] for i in range(max(0, len(text) - 49)))
+        for part in book_authored_parts(path.read_text(encoding="utf8")):
+            text = re.sub(r"\s+", "", part)
+            result.update(text[i : i + 50] for i in range(max(0, len(text) - 49)))
     return result
 
 

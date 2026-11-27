@@ -1,6 +1,6 @@
 """多区充分混合污染物传输，线性常系数区间采用矩阵指数精确积分。
 
-质量平衡见书稿 6.6.1；浓度 kg/m³、体积 m³、风量 m³/s、源 kg/s、
+质量平衡来源见 data/book_refs.yaml 的 documentation.contaminant_balance；浓度 kg/m³、体积 m³、风量 m³/s、源 kg/s、
 沉降率 s⁻¹。空气流量视为给定且稳态守恒，过滤效率定义为路径去除比例。
 """
 

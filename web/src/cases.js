@@ -4,7 +4,7 @@ import dwelling from '../../cases/book/ch05/ex5-07.yaml?raw'
 import shaftReport from '../../cases/reports/shaft_example.yaml?raw'
 import commissioning from '../../cases/reports/commissioning_example.yaml?raw'
 
-const single = {meta:{id:'ex2-01',title:'三口之家二氧化碳浓度法',book_ref:'书稿2.3.2式2-4',rules:['JGJ/T 440-2018']},module:'co2',input:{occupants:3,co2_l_h_person:18,co2_outdoor_ppm:400,co2_limit_ppm:1000},output:{markdown:true}}
+const single = {meta:{id:'ex2-01',title:'三口之家二氧化碳浓度法',book_ref:'@book',rules:['JGJ/T 440-2018']},module:'co2',input:{occupants:3,co2_l_h_person:18,co2_outdoor_ppm:400,co2_limit_ppm:1000},output:{markdown:true}}
 export const examples = { ventilation: YAML.parse(ventilation), single, dwelling: YAML.parse(dwelling), shaft: YAML.parse(shaftReport), commissioning: YAML.parse(commissioning) }
 export function cloneCase(kind) { return structuredClone(examples[kind]) }
 export function exampleNoise() { return {reference_flow_m3_s:100/3600,flows_m3_s:[50/3600,75/3600,100/3600],fan_power_db:[60,62,64,62,58,53,48,42],flow_exponent:5,stages:[{kind:'straight',attenuation_db:[1,2,3,4,5,6,7,8],regenerated_db:[32,34,36,38,37,34,30,25]},{kind:'bend',attenuation_db:[1,2,3,4,5,5,4,3],regenerated_db:[30,32,35,38,38,35,32,27]},{kind:'silencer',attenuation_db:[3,5,8,12,15,16,14,10],regenerated_db:[28,30,33,35,36,34,30,25]}],terminal_reflection_db:[6,5,4,3,2,1,1,1],diffuser_regenerated_db:[25,28,31,34,35,33,30,25],directivity:2,distance_m:2,room_constant_m2:20,target_db:33,target_kind:'GB 55016-2021 第2.1.4条表2.1.4 睡眠空间设备声'} }

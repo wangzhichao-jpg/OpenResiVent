@@ -34,6 +34,8 @@ Pyodide npm 包通过锁文件的完整性校验获取；下面的运行时包�
 
 项目以 Apache-2.0 许可代码。外部流场求解程序作为独立进程调用，不含在本程序或桌面包中；未发现无链接例外的 GPL/AGPL 组件作为 Python 或前端依赖被链接。此结论限本次清单与二进制检查，不等于对未来解析版本的保证。NumPy/SciPy 官方包可能包含 BSD 许可 OpenBLAS 与带 GCC Runtime Library Exception 的 libgfortran/libquadmath；它们是可替换的动态库，不能简单表述为“不含任何 GPL 文字”。桌面包中的系统 OpenSSL、Python 运行库、libstdc++ 等须按实际系统发行包附带许可；本机候选包未作为可分发发行件。
 
+本次开发新增验签依赖：cryptography 46.0.7（Apache-2.0 OR BSD-3-Clause）、cffi 2.1.1（MIT-0）及 pycparser 3.12（BSD-3-Clause），版本为本机解析值；发行前应重新核查最终构建物及所带原生组件许可。
+
 ## Python wheel 安装环境（含传递依赖和 pip）
 
 | 名称 | 版本 | 元数据许可 |

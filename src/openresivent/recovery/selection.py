@@ -1,5 +1,6 @@
 """热回收分档校核与维护建议。"""
 
+from openresivent.core.book_refs import book_ref
 from openresivent.core.runner import load_rules
 from openresivent.rules.engine import check_rule
 
@@ -58,7 +59,7 @@ def assess(
 
 
 def maintenance(core: str, *, initial_latent: float, after_clean_latent: float) -> dict:
-    """芯体类型、初始及清洗后潜热效率（0–1）→ 更换建议；书稿4.4.2。"""
+    """芯体类型、初始及清洗后潜热效率（0–1）→ 更换建议；书稿编号见 sections.erv_maintenance。"""
     if (
         core not in ("paper", "cellulose")
         or not 0 < initial_latent <= 1
@@ -73,5 +74,5 @@ def maintenance(core: str, *, initial_latent: float, after_clean_latent: float) 
         "method": "断电后表面低吸力吸尘；未经设备说明书许可不得水洗"
         if core == "paper"
         else "断电后按设备许可用温水轻柔冲洗，自然晾干；严禁高压水枪",
-        "source": "书稿4.4.2 的研究建议；运维过程参照 JG/T 400-2025 并核查产品说明。具体清洗及更换阈值并非在此宣称为标准强制条文。",
+        "source": f"书稿{book_ref('sections', 'erv_maintenance')} 的研究建议；运维过程参照 JG/T 400-2025 并核查产品说明。具体清洗及更换阈值并非在此宣称为标准强制条文。",
     }

@@ -1,7 +1,7 @@
 meta:
   id: ex2-02
   title: 新装修卧室甲醛与二氧化碳法对比
-  book_ref: 书稿2.3.2、示例 A7
+  book_ref: '@book'
   rules: [JGJT440-2018, GBT18883-2022]
 module: ventrate
 input:

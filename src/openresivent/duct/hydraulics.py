@@ -1,4 +1,4 @@
-"""风管水力：Darcy–Weisbach，书稿 4.1.3 式 4.4–4.5。
+"""风管水力：Darcy–Weisbach，书稿来源见 data/book_refs.yaml 的 documentation.duct_hydraulics。
 
 输入统一 SI；矩形风管按水力直径 4A/P。局部阻力系数由调用者提供。
 """

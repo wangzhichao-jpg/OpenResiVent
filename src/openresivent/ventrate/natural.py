@@ -31,7 +31,7 @@ def double_opening(
 
 
 def book_single_opening(area: float, height: float, delta_t: float) -> float:
-    """式(2-7)：开口面积 m²、高度 m、温差 K → 风量 m³/s。"""
+    """书稿单开口经验式：开口面积 m²、高度 m、温差 K → 风量 m³/s。"""
     if (
         not all(math.isfinite(x) for x in (area, height, delta_t))
         or min(area, height) <= 0
@@ -42,7 +42,7 @@ def book_single_opening(area: float, height: float, delta_t: float) -> float:
 
 
 def book_double_opening(a1: float, a2: float, height: float, delta_t: float) -> float:
-    """式(2-8)：两孔面积 m²、高差 m、温差 K → 风量 m³/s。"""
+    """书稿双开口经验式：两孔面积 m²、高差 m、温差 K → 风量 m³/s。"""
     if (
         not all(math.isfinite(x) for x in (a1, a2, height, delta_t))
         or min(a1, a2, height) <= 0

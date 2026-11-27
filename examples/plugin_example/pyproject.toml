@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orv-example-plugin"
+version = "0.1.0"
+description = "中性插件接口示例"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[project.entry-points."openresivent.plugins"]
+example = "orv_example_plugin:register"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orv_example_plugin"]

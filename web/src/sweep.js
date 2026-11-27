@@ -1,4 +1,5 @@
 import YAML from 'yaml'
+import { toRaw } from 'vue'
 import shaftDefinition from '../../cases/studies/shaft_sweep.yaml?raw'
 import shaftBase from '../../cases/studies/shaft_base.yaml?raw'
 import makeupDefinition from '../../cases/studies/makeup_sweep.yaml?raw'
@@ -22,7 +23,7 @@ export function makeDraft(spec) {
   return Object.entries(spec.factors).map(([name,value])=>({name,enabled:true,kind:value.range?'range':'values',text:JSON.stringify(value.range || value.values)}))
 }
 export function buildDefinition(original,draft,metrics,method,seed,count) {
-  const spec=structuredClone(original)
+  const spec=structuredClone(toRaw(original))
   spec.method=method
   if(method==='lhs') { spec.seed=Number(seed); spec.count=Number(count) } else { delete spec.seed; delete spec.count }
   spec.factors={}

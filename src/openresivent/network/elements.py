@@ -1,7 +1,7 @@
 """M2 流动元件，均以 Pa、m³/s、kg/m³、m 为单位。
 
-幂律与孔口依据书稿式 3-7、3-8；管道按 Darcy–Weisbach 和
-Colebrook（默认）或 Swamee–Jain；止回阀漏风依据书稿 5.4.1、式 5-8。风机和调节阀
+幂律、孔口及止回阀书稿编号见 data/book_refs.yaml 的 documentation.network_elements；
+管道按 Darcy–Weisbach 和 Colebrook（默认）或 Swamee–Jain。风机和调节阀
 的工作边界与外推为下述显式模型，不代表真实产品曲线。
 """
 

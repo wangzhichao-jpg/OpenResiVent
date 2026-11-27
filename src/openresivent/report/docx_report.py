@@ -115,6 +115,13 @@ def generate(case_path: Path, output: Path) -> Path:
         doc.add_paragraph("通用数据 SHA256：" + str(prov["data_sha256"]))
     doc.add_page_break()
     doc.add_heading("输入参数及来源", 1)
+    if "device_package" in case.input:
+        from openresivent.device import verify
+
+        package = Path(case.input["device_package"])
+        if not package.is_absolute():
+            package = case_path.parent / package
+        doc.add_paragraph("设备参数来源：" + verify(package))
     _table(
         doc,
         ["输入参数", "数值", "来源分级"],

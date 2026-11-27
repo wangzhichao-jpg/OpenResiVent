@@ -50,10 +50,10 @@ def test_purification():
 
 
 def test_example(tmp_path):
-    p = Path(__file__).resolve().parents[1] / "cases/book/ch06/ex6-06.yaml"
+    p = Path(__file__).resolve().parents[1] / "cases/book/ch04/ex4-13.yaml"
     r = CliRunner().invoke(app, ["run", str(p), "--out", str(tmp_path)])
     assert r.exit_code == 0, r.exception
-    data = json.loads((tmp_path / "ex6-06.json").read_text())
-    text = (tmp_path / "ex6-06.md").read_text()
+    data = json.loads((tmp_path / "ex4-13.json").read_text())
+    text = (tmp_path / "ex4-13.md").read_text()
     assert data["exchange"]["sensible"] == pytest.approx(0.9375)
     assert "93.75%" in text and "节能级" in text and len(data["provenance"]["input_sha256"]) == 64
