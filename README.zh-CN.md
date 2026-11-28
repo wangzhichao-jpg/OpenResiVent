@@ -8,8 +8,9 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![在线试算台](https://img.shields.io/badge/在线试算台-openthermolab.org-0284c7)](https://openthermolab.org/calc/resivent)
 
-[GitHub 仓库](https://github.com/wangzhichao-jpg/OpenResiVent) · [Gitee 仓库](https://gitee.com/bigtaurus/OpenResiVent)
+[GitHub 仓库](https://github.com/wangzhichao-jpg/OpenResiVent) · [Gitee 仓库](https://gitee.com/bigtaurus/OpenResiVent) · [在线试算台](https://openthermolab.org/calc/resivent)
 
 ![OpenResiVent 住宅通风一户完整校核向导与计算结果](docs/images/household_check.png)
 

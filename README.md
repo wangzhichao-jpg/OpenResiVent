@@ -8,8 +8,9 @@ English | [中文版 (Simplified Chinese)](README.zh-CN.md)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![Web Calculator](https://img.shields.io/badge/Web_Calculator-openthermolab.org-0284c7)](https://openthermolab.org/calc/resivent)
 
-[GitHub Repository](https://github.com/wangzhichao-jpg/OpenResiVent) · [Gitee Mirror](https://gitee.com/bigtaurus/OpenResiVent)
+[GitHub Repository](https://github.com/wangzhichao-jpg/OpenResiVent) · [Gitee Mirror](https://gitee.com/bigtaurus/OpenResiVent) · [Web Calculator](https://openthermolab.org/calc/resivent)
 
 ![OpenResiVent Full-Dwelling Ventilation Verification Wizard and Solved Results](docs/images/household_check.png)
 

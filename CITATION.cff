@@ -5,3 +5,4 @@ type: software
 authors:
   - name: 建科环能科技有限公司
 license: Apache-2.0
+url: "https://openthermolab.org/calc/resivent"
