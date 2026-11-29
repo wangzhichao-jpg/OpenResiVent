@@ -648,7 +648,7 @@ def sweep_progress(job_id: str, request: Request):
         raise HTTPException(status_code=403, detail="仅限本机访问")
     if job_id not in _sweep_jobs:
         raise HTTPException(status_code=404, detail="任务不存在")
-    state = dict(_sweep_jobs[job_id])
+    state = {**_sweep_jobs[job_id], "job_id": job_id}
     db = Path(state["output"]) / "samples.sqlite3"
     if db.exists():
         try:

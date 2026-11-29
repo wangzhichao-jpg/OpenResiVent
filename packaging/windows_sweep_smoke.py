@@ -84,13 +84,22 @@ def main():
             time.sleep(1)
         assert state["status"] == "completed", state
         assert state["completed"] == state["total"] == 2
+        assert state["job_id"] == job
+        polled_job = state["job_id"]
+        for filename in ("samples.csv", "results.xlsx", "summary.docx"):
+            with urllib.request.urlopen(
+                url + "/sweep/" + polled_job + "/files/" + filename, timeout=10
+            ) as response:
+                content = response.read()
+            assert content, filename
+            if filename.endswith((".xlsx", ".docx")):
+                assert content.startswith(b"PK"), filename
+            print(f"frozen sweep HTTP download: {filename} OK")
         with urllib.request.urlopen(
-            url + "/sweep/" + job + "/files/results.xlsx", timeout=10
+            url + "/sweep/" + polled_job + "/results", timeout=10
         ) as response:
-            assert response.read(2) == b"PK"
-        with urllib.request.urlopen(url + "/sweep/" + job + "/results", timeout=10) as response:
             assert "flow" in json.load(response)["metrics"]
-        print("frozen sweep: CLI workers=2 and HTTP workers=2 completed, 2/2, XLSX OK")
+        print("frozen sweep: CLI workers=2 and HTTP workers=2 completed, 2/2")
     finally:
         process.terminate()
         try:

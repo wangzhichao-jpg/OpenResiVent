@@ -79,10 +79,16 @@ def test_api_job(tmp_path, monkeypatch):
         time.sleep(0.05)
     assert state["status"] == "completed", state
     assert state["completed"] == 6
-    assert client.get(f"/sweep/{job}/results").json()["metrics"]["flow"]["min"] > 0
+    assert state["job_id"] == job
+    polled_job = state["job_id"]
+    assert client.get(f"/sweep/{polled_job}/results").json()["metrics"]["flow"]["min"] > 0
     for filename in ("samples.csv", "results.xlsx", "summary.docx"):
-        assert client.get(f"/sweep/{job}/files/{filename}").status_code == 200
-    assert client.get(f"/sweep/{job}/files/samples.sqlite3").status_code == 404
+        response = client.get(f"/sweep/{polled_job}/files/{filename}")
+        assert response.status_code == 200
+        assert response.content
+        if filename.endswith((".xlsx", ".docx")):
+            assert response.content.startswith(b"PK")
+    assert client.get(f"/sweep/{polled_job}/files/samples.sqlite3").status_code == 404
 
 
 def test_api_rejects_unsafe_sweep_directory(tmp_path, monkeypatch):

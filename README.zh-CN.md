@@ -36,9 +36,9 @@
 
 ### 1. 从发行版下载
 
-当前公开预发布版为 **v0.5.0rc3.dev7**。从 [GitHub Releases](https://github.com/wangzhichao-jpg/OpenResiVent/releases) 或 [Gitee 发行版](https://gitee.com/bigtaurus/OpenResiVent/releases) 下载，文件摘要以发行页 `SHA256SUMS.txt` 为准。
+当前公开预发布版为 **v0.5.0rc3.dev8**。从 [GitHub Releases](https://github.com/wangzhichao-jpg/OpenResiVent/releases) 或 [Gitee 发行版](https://gitee.com/bigtaurus/OpenResiVent/releases) 下载，文件摘要以发行页 `SHA256SUMS.txt` 为准。
 
-Windows 用户可下载 `OpenResiVent-0.5.0rc3.dev0-build-dev7-windows-x64.zip`：先用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 核对摘要，完整解压后双击 `resivent-desktop.exe`。包未签名，若出现 SmartScreen，核对来源和 SHA256 后可选择“更多信息 → 仍要运行”。界面可点击“载入随包示例”；Word 报告是 `.docx`，算例数据是 `.json`。
+Windows 用户可下载 `OpenResiVent-0.5.0rc3.dev0-build-dev8-windows-x64.zip`：先用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 核对摘要，完整解压后双击 `resivent-desktop.exe`。包未签名，若出现 SmartScreen，核对来源和 SHA256 后可选择“更多信息 → 仍要运行”。界面可点击“载入随包示例”；Word 报告是 `.docx`，算例数据是 `.json`。
 
 在程序目录地址栏输入 `powershell` 并回车，可使用：
 
@@ -47,7 +47,7 @@ Windows 用户可下载 `OpenResiVent-0.5.0rc3.dev0-build-dev7-windows-x64.zip`�
 .\resivent-desktop.exe sweep .\examples\makeup_sweep.yaml --out .\sweep-results --workers 2
 ```
 
-程序内显示 **0.5.0rc3.dev0 属正常**：该版本号与书稿算例版本绑定，本次公开版以构建号 dev7 区分。Python 3.11 及以上用户也可核对发行页摘要后安装 `openresivent-0.5.0rc3.dev0-py3-none-any.whl`；具体见[下载与安装说明](docs/site/下载与安装.md)。
+程序内显示 **0.5.0rc3.dev0 属正常**：该版本号与书稿算例版本绑定，本次公开版以构建号 dev8 区分。Python 3.11 及以上用户也可核对发行页摘要后安装 `openresivent-0.5.0rc3.dev0-py3-none-any.whl`；具体见[下载与安装说明](docs/site/下载与安装.md)。
 
 ### 2. 运行示例与启动本地服务
 
@@ -70,7 +70,7 @@ resivent sweep cases/studies/makeup_sweep.yaml --out results/sweep
 
 ### 定性说明与结果边界
 
-本版为公开测评候选版，不是经认证的设计软件；请先核对公式、单位、参数和适用范围。dev7 已通过 Linux／Windows 云端自动测试及冻结程序扫描冒烟，但第三轮四台真机复测尚未进行。首轮一台 Windows 10 出现黑窗闪退，原因未定位，后续未复现但未在该机复测。安装包未签名。
+本版为公开测评候选版，不是经认证的设计软件；请先核对公式、单位、参数和适用范围。dev8 修复参数扫描结果下载，已通过自动化、本机浏览器端到端及 Windows 云端冻结程序冒烟测试，尚未在真机复测。首轮一台 Windows 10 出现黑窗闪退，原因未定位，后续未复现但未在该机复测。安装包未签名。
 
 示例风机、户型气密性、声源、风管衰减和部分环境参数是示例或假设；扫描的等权组合比例不是群体概率。气象文件及外部求解程序不随软件提供。风管声学完整路径尚无完全等价的公开例题对照；所有输出不能替代现场检测、安全评估或设计审查。
 

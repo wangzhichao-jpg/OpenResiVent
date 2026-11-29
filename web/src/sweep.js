@@ -8,6 +8,23 @@ import makeupBase from '../../cases/studies/makeup_base.yaml?raw'
 const definitions={shaft:YAML.parse(shaftDefinition),makeup:YAML.parse(makeupDefinition)}
 const bases={shaft:YAML.parse(shaftBase),makeup:YAML.parse(makeupBase)}
 export const moduleLabels={shaft:'高层竖井',makeup:'户内补风'}
+export function restoreSweepJob(saved) {
+  return typeof saved?.id==='string' && /^[A-Za-z0-9_-]+$/.test(saved.id) && Object.hasOwn(definitions,saved.kind) ? {id:saved.id,kind:saved.kind} : null
+}
+export function clearSweepSession() { return {id:null,state:null,result:null} }
+export function mergeSweepProgress(previous,progress) {
+  const {job_id: ignored,...fields}=progress
+  return {...previous,...fields}
+}
+export function sweepDownloadUrl(jobId,state,name) {
+  if(!jobId || state?.status!=='completed' || !['samples.csv','results.xlsx','summary.docx'].includes(name)) return null
+  return `/sweep/${encodeURIComponent(jobId)}/files/${name}`
+}
+export function sweepHttpError(status) {
+  if(status===404) return '扫描任务不存在（程序可能已重启），请重新扫描'
+  if(status===409) return '扫描尚未完成'
+  return `下载失败（HTTP ${status}）`
+}
 export function exampleDefinition(kind) { return structuredClone(definitions[kind]) }
 export function baseCase(kind) { return structuredClone(bases[kind]) }
 export function parseDefinition(text) {

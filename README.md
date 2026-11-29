@@ -36,9 +36,9 @@ English | [中文版 (Simplified Chinese)](README.zh-CN.md)
 
 ### 1. Download and Install from Releases
 
-The current public pre-release is **v0.5.0rc3.dev7**. Download from [GitHub Releases](https://github.com/wangzhichao-jpg/OpenResiVent/releases) or [Gitee Releases](https://gitee.com/bigtaurus/OpenResiVent/releases), and verify each asset against the release's `SHA256SUMS.txt`.
+The current public pre-release is **v0.5.0rc3.dev8**. Download from [GitHub Releases](https://github.com/wangzhichao-jpg/OpenResiVent/releases) or [Gitee Releases](https://gitee.com/bigtaurus/OpenResiVent/releases), and verify each asset against the release's `SHA256SUMS.txt`.
 
-For 64-bit Windows, download `OpenResiVent-0.5.0rc3.dev0-build-dev7-windows-x64.zip`, verify it with `Get-FileHash filename -Algorithm SHA256` in PowerShell, extract the complete archive, and run `resivent-desktop.exe`. The package is unsigned; if SmartScreen appears, verify the source and checksum before choosing “More info” and “Run anyway”. The interface can load its bundled example; Word reports are `.docx`, while case data are `.json`.
+For 64-bit Windows, download `OpenResiVent-0.5.0rc3.dev0-build-dev8-windows-x64.zip`, verify it with `Get-FileHash filename -Algorithm SHA256` in PowerShell, extract the complete archive, and run `resivent-desktop.exe`. The package is unsigned; if SmartScreen appears, verify the source and checksum before choosing “More info” and “Run anyway”. The interface can load its bundled example; Word reports are `.docx`, while case data are `.json`.
 
 In the application folder, type `powershell` in the address bar and press Enter:
 
@@ -47,7 +47,7 @@ In the application folder, type `powershell` in the address bar and press Enter:
 .\resivent-desktop.exe sweep .\examples\makeup_sweep.yaml --out .\sweep-results --workers 2
 ```
 
-The program displaying **0.5.0rc3.dev0 is expected**: this version is bound to the book examples; the public build is distinguished by dev7. Python 3.11+ users can verify and install `openresivent-0.5.0rc3.dev0-py3-none-any.whl` as described in the [installation guide](docs/site/下载与安装.md).
+The program displaying **0.5.0rc3.dev0 is expected**: this version is bound to the book examples; the public build is distinguished by dev8. Python 3.11+ users can verify and install `openresivent-0.5.0rc3.dev0-py3-none-any.whl` as described in the [installation guide](docs/site/下载与安装.md).
 
 ### 2. Run Examples and Local Web Service
 
@@ -70,7 +70,7 @@ Physical property routines, analytical solutions, and published literature bench
 
 ### Scope and Result Boundaries
 
-This is a public evaluation release candidate, not certified design software; check formulas, units, parameters, and scope before use. Dev7 passed Linux and Windows cloud tests and frozen-program sweep smoke tests, but the third round of four-machine testing has not yet been performed. An initial Windows 10 black-window crash remains unexplained; it was not reproduced later, but that original machine was not retested. The Windows package is unsigned.
+This is a public evaluation release candidate, not certified design software; check formulas, units, parameters, and scope before use. Dev8 fixes sweep-result downloads and passed automated tests, local browser end-to-end tests, and Windows cloud frozen-program smoke tests; the fix has not yet been retested on physical machines. An initial Windows 10 black-window crash remains unexplained; it was not reproduced later, but that original machine was not retested. The Windows package is unsigned.
 
 Example fan curves, dwelling envelope airtightness, sound sources, duct attenuation, and environmental parameters are illustrative examples or assumptions; equal-weight parameter sweep distributions do not represent population probabilities. Weather files and external flow solvers are not bundled with the software. The complete duct acoustics path currently lacks a fully equivalent published benchmark for validation; calculation outputs cannot substitute for on-site commissioning, safety assessments, or formal design reviews.
 
