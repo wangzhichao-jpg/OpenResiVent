@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
+import { displayName, formatResult, sensitivityOption } from './display'
 import { exampleDefinition, baseCase, parseDefinition, encodeDefinition, makeDraft, buildDefinition, restoreSweepJob, clearSweepSession, mergeSweepProgress, sweepDownloadUrl, sweepHttpError } from './sweep'
 
 const kind=ref('shaft'), original=ref(), draft=ref([]), metrics=ref([]), method=ref('factorial'), seed=ref(42), count=ref(20)
@@ -60,7 +61,7 @@ async function run(){
 function renderChart(){
   if(!chartEl.value || !result.value)return
   const rows=result.value.sensitivity;chart?.dispose();chart=echarts.init(chartEl.value)
-  chart.setOption({title:{text:'敏感性（主效应极差或标准化秩回归系数）'},tooltip:{},grid:{left:150,right:30},xAxis:{type:'value'},yAxis:{type:'category',data:rows.map(x=>`${metricNames[x.metric]||x.metric} / ${factorNames[x.factor]||x.factor}`)},series:[{type:'bar',data:rows.map(x=>x.value)}]})
+  chart.setOption(sensitivityOption(rows,metricNames,factorNames))
 }
 async function download(name){try{error.value='';downloadStatus.value='';const url=sweepDownloadUrl(jobId.value,state.value,name);if(!url)throw new Error('扫描尚未完成');const response=await fetch(url);if(!response.ok)throw new Error(sweepHttpError(response.status));saveBlob(await response.blob(),name);downloadStatus.value=`已保存 ${name}，请在保存位置查找该扩展名的文件`}catch(e){error.value=e.message}}
 onMounted(()=>{try{const saved=restoreSweepJob(JSON.parse(sessionStorage.getItem('orv-sweep-job') || 'null'));if(saved){useSpec(saved.kind,exampleDefinition(saved.kind));jobId.value=saved.id;state.value={status:'running',completed:0,total:0};timer=setInterval(()=>poll(saved.id),1000);poll(saved.id)}else sessionStorage.removeItem('orv-sweep-job')}catch{sessionStorage.removeItem('orv-sweep-job')}})
@@ -80,8 +81,8 @@ onBeforeUnmount(()=>{active=false;clearInterval(timer);jobId.value=null;chart?.d
 <p v-if="state">状态：{{state.status==='running'?'运行中':state.status==='completed'?'完成':'失败'}}；进度 {{state.completed}} / {{state.total}}</p>
 </el-card>
 <el-card v-if="result"><template #header>扫描结果</template><p>百分位采用线性插值；分组达标率按扫描组合等权计算。</p>
-<el-table :data="Object.entries(result.metrics).map(([name,v])=>({name:metricNames[name]||name,...v}))"><el-table-column prop="name" label="指标"/><el-table-column v-for="x in ['min','p10','p50','p90','max']" :key="x" :prop="x" :label="{min:'最小',p10:'P10',p50:'中位数',p90:'P90',max:'最大'}[x]"/></el-table>
-<h3>分组及达标率</h3><el-table :data="result.groups"><el-table-column prop="metric" label="指标"/><el-table-column prop="factor" label="因子"/><el-table-column prop="level" label="水平"/><el-table-column prop="count" label="样本数"/><el-table-column prop="mean" label="均值"/><el-table-column label="达标率"><template #default="s">{{s.row.pass_rate===null?'未设置判据':(s.row.pass_rate*100).toFixed(1)+'%'}}</template></el-table-column></el-table>
+<el-table :data="Object.entries(result.metrics).map(([name,v])=>({name:metricNames[name]||name,...v}))"><el-table-column prop="name" label="指标"/><el-table-column v-for="x in ['min','p10','p50','p90','max']" :key="x" :label="{min:'最小',p10:'P10',p50:'中位数',p90:'P90',max:'最大'}[x]"><template #default="s">{{formatResult(s.row[x])}}</template></el-table-column></el-table>
+<h3>分组及达标率</h3><el-table :data="result.groups"><el-table-column label="指标"><template #default="s">{{displayName(s.row.metric,metricNames)}}</template></el-table-column><el-table-column label="因子"><template #default="s">{{displayName(s.row.factor,factorNames)}}</template></el-table-column><el-table-column label="水平"><template #default="s">{{formatResult(s.row.level)}}</template></el-table-column><el-table-column prop="count" label="样本数"/><el-table-column label="均值"><template #default="s">{{formatResult(s.row.mean)}}</template></el-table-column><el-table-column label="达标率"><template #default="s">{{s.row.pass_rate==null?'未设置判据':(s.row.pass_rate*100).toFixed(1)+'%'}}</template></el-table-column></el-table>
 <div ref="chartEl" class="sweep-chart"></div><p>不同指标量纲可能不同，请分别理解图中数值。</p><el-button :disabled="!sweepDownloadUrl(jobId,state,'samples.csv')" @click="download('samples.csv')">下载 CSV</el-button><el-button :disabled="!sweepDownloadUrl(jobId,state,'results.xlsx')" @click="download('results.xlsx')">下载 XLSX</el-button><el-button :disabled="!sweepDownloadUrl(jobId,state,'summary.docx')" @click="download('summary.docx')">下载 DOCX</el-button><p v-if="downloadStatus">{{downloadStatus}}</p>
 </el-card>
 </template>

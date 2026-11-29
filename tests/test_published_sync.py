@@ -9,11 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHED = {
-    "README.md": "279bc93f2c6deb686a65003fc9960f55bffb511b3907d74a499471f594573e5b",
-    "README.zh-CN.md": "b266562e648bfbcc4561b59c6d158365425982a19528e5ee660a44bb72aef3f0",
-    "docs/site/内测说明.md": "696217626e12133196b796d5cc11f6977bdd808affaebe4c63933493a0e19a54",
-    "docs/site/下载与安装.md": "685c6ca928db87718a9cd82d44b51a2a385d623bb262ac4126d463505b8af9db",
-    "CHANGELOG.md": "0637821a3182a4dca782f454c35d336ba25d23f0d8df5117553fc99f5c1d3362",
+    "README.md": "b4a7dfc2ff6f222638bfb10f34486d160096f92a8980e661df98f32b40187f86",
+    "README.zh-CN.md": "a55e7c00b93855dadf8cfaa88946046fa2b313431ee67f33bbbd7a93474c6652",
+    "docs/site/内测说明.md": "f81786a3a7da8474cd11d24e3e8f7aeb599a891af85fa9332bad349d888169cb",
+    "docs/site/下载与安装.md": "9af5373666f6b5f3dd49258fe03e625ef0a03862407c4734dbcc92f9fa2d401e",
+    "CHANGELOG.md": "779af6ca5f795d625300525342006ce291bf36bfe05258e6d5a199412b57636a",
 }
 
 
